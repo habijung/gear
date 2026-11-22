@@ -51,8 +51,8 @@ If you are an AI agent, your first action is to **read `AGENTS.md`** and perform
 - **Review Results:** 채팅에는 완료 여부와 판정, 남은 필수 지적과 사용자 판단이 필요한 사항만 표시합니다. 리뷰어 응답과 요청 시 저장하는 결과에는 필수·권장 지적만 남깁니다. 저장을 요청하지 않으면 기존 리뷰 파일은 건드리지 않습니다.
 - **Functional Flags:**
   - `--heavy`: 이번 리뷰에서 필요한 범위에 모델·thinking 상향 허용
-  - `--save`: 상세 결과를 `.cube/review.md` 맨 위에 추가
-  - `--clear`: `.cube/review.md`를 이번 상세 결과로 교체
+  - `--save`: 저장소 루트의 `.cube/review.md` 맨 위에 상세 결과 추가
+  - `--clear`: 저장소 루트의 `.cube/review.md`를 이번 상세 결과로 교체
 
 ## 🛠 Getting Started
 
