@@ -1,8 +1,8 @@
 ---
-name: cube-question
+name: gear-question
 description: 코드에 대한 질문을 하면 그에 대한 답을 설명합니다. 코드를 수정하지 않습니다.
 trigger:
-  - /cube-question
+  - /gear-question
   - 질문
   - 코드 질문
   - explain

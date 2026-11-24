@@ -29,3 +29,10 @@ alias ollamag="ollama launch opencode --model glm-5.1:cloud"
 alias ollamam="ollama launch opencode --model minimax-m2.7:cloud"
 alias ollamaq="ollama launch opencode --model qwen3.5:cloud"
 alias ollamas="ollama launch opencode --model devstral-2:123b-cloud"
+
+# Shell-local source path for verifying the active Gear checkout.
+if [[ -n "${ZSH_VERSION:-}" ]]; then
+    GEAR_ALIASES_FROM="${(%):-%x}"
+elif [[ -n "${BASH_VERSION:-}" ]]; then
+    GEAR_ALIASES_FROM="${BASH_SOURCE[0]}"
+fi

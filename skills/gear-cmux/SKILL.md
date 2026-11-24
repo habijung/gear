@@ -1,8 +1,8 @@
 ---
-name: cube-cmux
+name: gear-cmux
 description: cmux 패널의 AI 에이전트 세션을 파일로 저장하고, cmux 세션 복원이 실패했을 때 누락된 세션의 재개 명령어를 안내합니다.
 trigger:
-  - /cube-cmux
+  - /gear-cmux
   - 세션 저장
   - 세션 복구
   - cmux
@@ -36,11 +36,11 @@ cmux는 종료 시 각 패널의 에이전트 세션 정보를 자체 파일에 
 
 | 명령 | 동작 |
 | :---------------------- | :------------------------------------------------- |
-| `/cube-cmux list` | 현재 패널의 세션 기록 조회 (저장하지 않음) |
-| `/cube-cmux save` | 식별 가능한 세션 기록을 새 저장 파일에 기록 |
-| `/cube-cmux` 또는 `/cube-cmux status` | 최근 저장과 현재 기록을 대조 (일치·확인 필요·누락) |
-| `/cube-cmux restore` | 누락·확인 필요 목록과 명령 출력 (조건부 자동 복사) |
-| `/cube-cmux restore 3` | 저장 당시 3번 복구 후보의 명령 복사 (필요 시 경고) |
+| `/gear-cmux list` | 현재 패널의 세션 기록 조회 (저장하지 않음) |
+| `/gear-cmux save` | 식별 가능한 세션 기록을 새 저장 파일에 기록 |
+| `/gear-cmux` 또는 `/gear-cmux status` | 최근 저장과 현재 기록을 대조 (일치·확인 필요·누락) |
+| `/gear-cmux restore` | 누락·확인 필요 목록과 명령 출력 (조건부 자동 복사) |
+| `/gear-cmux restore 3` | 저장 당시 3번 복구 후보의 명령 복사 (필요 시 경고) |
 
 `list`는 실행 중인 에이전트만을 뜻하지 않습니다. 종료된 에이전트의 binding 기록도 포함될 수 있습니다. 각 패널에는 재개 대상 ID 하나만 표시합니다. Claude 대화의 명시적 이어짐 기록을 검증하면 이어진 ID를 사용하며, bg라는 종류만으로 우선하지 않습니다. ID를 찾지 못한 패널은 저장에서 제외하고 진단으로 안내합니다.
 
@@ -58,7 +58,7 @@ python3 "$SKILL_DIR/scripts/cmux_session.py" [list|save|status|restore] [번호]
 
 - **Path Resolution:** `$SKILL_DIR`은 이 `SKILL.md`가 있는 디렉토리입니다. 환경에 따라 심볼릭 링크로 연결되어 있으므로, 경로를 하드코딩하지 말고 스킬 파일 기준 상대 경로로 실행하세요.
 - **No Interpretation:** 스크립트 출력은 이미 사용자용으로 정리되어 있습니다. 요약하거나 재구성하지 말고 그대로 보여준 뒤, 필요한 경우에만 다음 행동을 한 줄로 덧붙이세요.
-- **Argument Passing:** 사용자가 번호를 지정하면(`/cube-cmux restore 3`) 그대로 전달하세요.
+- **Argument Passing:** 사용자가 번호를 지정하면(`/gear-cmux restore 3`) 그대로 전달하세요.
 - **Default Command:** 인자가 없으면 `status`를 실행합니다.
 
 ## Guidelines
@@ -90,7 +90,7 @@ python3 "$SKILL_DIR/scripts/cmux_session.py" [list|save|status|restore] [번호]
 
 ## Notes
 
-- **저장 위치:** `~/Desktop/cmux-sessions-<YYMMDD-HHMM>.md` (디렉토리는 환경변수 `CUBE_CMUX_SAVE_DIR`로 변경 가능)
+- **저장 위치:** `~/Desktop/cmux-sessions-<YYMMDD-HHMM>.md` (디렉토리는 환경변수 `GEAR_CMUX_SAVE_DIR`로 변경 가능). 이전 `CUBE_CMUX_SAVE_DIR`만 설정되어 있거나 새 변수 값이 비어 있으면 `save`·`status`·`restore`를 중단합니다. 기존 저장 경로가 있다면 `GEAR_CMUX_SAVE_DIR`에 그 경로를 지정하고, 기본 `~/Desktop`을 쓰려면 두 변수를 모두 해제하세요.
 - **파일 선택:** `save`는 실행할 때마다 새 파일을 만들고, `status`와 `restore`는 **가장 최근 파일**을 자동으로 선택합니다.
 - **파일 수명:** 복구를 마친 파일은 삭제해도 됩니다. 자동으로 지우지 않으므로 바탕화면 정리는 사용자가 직접 합니다.
 - **읽는 파일:** 패널 목록은 `~/Library/Application Support/cmux/session-com.cmuxterm.app.json`에서 읽습니다. Claude 연결 보완을 위해 `~/.claude/sessions/*.json`, 대화 이어짐 검증과 데이터 판정에는 `~/.claude/projects/`의 JSONL을 조회합니다. pi는 직접 기록된 파일과 `~/.pi/agent/sessions/`의 해당 cwd 디렉토리, 같은 cwd의 검증된 현재·저장 경로가 속한 디렉토리에서 JSONL 첫 줄만 읽습니다. 다른 에이전트 데이터는 `~/.local/share/opencode/opencode.db`, `~/.gemini/antigravity-cli/conversations/`에서 확인합니다. **모두 읽기 전용이며 cmux나 에이전트 설정을 수정하지 않습니다.**
@@ -115,7 +115,7 @@ python3 "$SKILL_DIR/scripts/cmux_session.py" [list|save|status|restore] [번호]
 요약 표시는 하나지만 설명과 저장 Markdown에는 전체 경고를 남깁니다. `*`는 cmux 복원 실패를 확정하는 표시가 아닙니다. binding이나 checkpoint 불일치 경고만으로 `*`를 붙이지 않고 `inferred`일 때 표시하며, 재시작 전 별도 저장을 권장합니다. ID를 끝까지 찾지 못한 패널은 저장 JSON에서 제외하고 진단으로 안내합니다. 기존 저장 파일은 그대로 읽으며 잘못된 새 상태 필드는 `recorded`로 승격하지 않습니다.
 
 ```sh
-python3 -m unittest discover -s skills/cube-cmux/tests -p 'test_*.py' -v
+python3 -m unittest discover -s skills/gear-cmux/tests -p 'test_*.py' -v
 ```
 
 테스트는 임시 디렉토리와 mock을 사용하며 실제 프로세스·클립보드·홈 저장소를 변경하지 않습니다.

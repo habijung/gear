@@ -1,8 +1,8 @@
 ---
-name: cube-plan
-description: 구현 계획을 수립하고 .cube/plans/ 디렉토리에 저장합니다.
+name: gear-plan
+description: 구현 계획을 수립하고 .gear/plans/ 디렉토리에 저장합니다.
 trigger:
-  - /cube-plan
+  - /gear-plan
   - 계획 세워줘
   - plan
 argument-hint: '[task-id] "설명" [--list] [--close task-id]'
@@ -13,15 +13,15 @@ compatibility: opencode, claude, gemini
 
 # Plan Creator
 
-구현 계획을 수립하고 `.cube/plans/<task-id>.md` 파일로 저장합니다. Dev Agent가 별도 세션에서 계획을 로드하여 개발을 이어갈 수 있도록, 파일 시스템을 공유 매체로 사용하는 비동기 핸드오프 스킬입니다.
+구현 계획을 수립하고 `.gear/plans/<task-id>.md` 파일로 저장합니다. Dev Agent가 별도 세션에서 계획을 로드하여 개발을 이어갈 수 있도록, 파일 시스템을 공유 매체로 사용하는 비동기 핸드오프 스킬입니다.
 
 ## 사용법
 
 ```bash
-/cube-plan "로그인 화면 리팩토링"         # 새 계획 생성 (task-id 자동 생성)
-/cube-plan auth-refactor "인증 리팩토링"  # task-id 명시
-/cube-plan --list                         # 활성 계획 목록 조회
-/cube-plan --close auth-refactor          # 계획 종료 및 삭제
+/gear-plan "로그인 화면 리팩토링"         # 새 계획 생성 (task-id 자동 생성)
+/gear-plan auth-refactor "인증 리팩토링"  # task-id 명시
+/gear-plan --list                         # 활성 계획 목록 조회
+/gear-plan --close auth-refactor          # 계획 종료 및 삭제
 ```
 
 ---
@@ -44,7 +44,7 @@ Task ID를 결정하십시오:
 2. **자동 생성:** 설명 텍스트에서 핵심 키워드를 추출하여 `kebab-case`로 변환
    - 최대 30자, 영문 소문자 + 하이픈만 허용
    - 예: "로그인 화면 리팩토링" → `login-screen-refactor`
-3. **충돌 처리:** `.cube/plans/<task-id>.md`가 이미 존재하면 `-2`, `-3` 접미사를 자동 부여
+3. **충돌 처리:** `.gear/plans/<task-id>.md`가 이미 존재하면 `-2`, `-3` 접미사를 자동 부여
 
 ### Step 3 — 프로젝트 컨텍스트 수집
 
@@ -95,34 +95,35 @@ Task ID를 결정하십시오:
 
 사용자 승인 후 다음을 수행하십시오:
 
-1. **`.cube/` 초기화:** `.cube/` 디렉토리가 없으면 생성하고, `.cube/.gitignore`가 없으면 다음 내용으로 생성하십시오:
+1. **`.gear/` 초기화:** `.gear/` 디렉토리가 없으면 생성하고, `.gear/.gitignore`가 없으면 다음 내용으로 생성하십시오:
 
    ```gitignore
-   # Cube - Generated file tracking policy
+   # Gear - Generated file tracking policy
    # Tracked: plans/ (persistent, git-committed)
    # Ignored: temporary outputs
    review.md
+   summary.md
    ```
 
-2. `.cube/plans/` 디렉토리가 없으면 생성 (이전처럼 `<task-id>` 하위 디렉토리는 만들지 않음)
-3. `.cube/plans/<task-id>.md` 파일 생성
-4. `.cube/plans/index.md` 업데이트 (없으면 새로 생성)
-5. `.cube/plans/`가 `.gitignore`에 포함되어 있으면 경고 출력
-6. Git 커밋: `git add .cube/ && git commit -m "plan: Create <task-id>"`
+2. `.gear/plans/` 디렉토리가 없으면 생성 (이전처럼 `<task-id>` 하위 디렉토리는 만들지 않음)
+3. `.gear/plans/<task-id>.md` 파일 생성
+4. `.gear/plans/index.md` 업데이트 (없으면 새로 생성)
+5. `.gear/plans/`가 `.gitignore`에 포함되어 있으면 경고 출력
+6. Git 커밋: `git add .gear/ && git commit -m "plan: Create <task-id>"`
 
 ### Step 6 — 계획 종료 (Close 모드 전용)
 
 `--close <task-id>` 실행 시:
 
-1. `.cube/plans/<task-id>.md`를 읽어 다음 두 가지를 확인하십시오:
+1. `.gear/plans/<task-id>.md`를 읽어 다음 두 가지를 확인하십시오:
    - `## 4. Progress & Phases` 내 미완료 체크박스
    - `### 3.5 Acceptance Criteria` 내 미달 항목
 2. **미완료/미달 항목이 있으면** 어느 절의 어느 항목이 미완료인지 명시하여 경고를 출력하고 사용자 확인을 요청하십시오. 사용자가 `status: abandoned`로 종료하기를 원하면 진행, 그 외에는 작업을 중단하십시오.
 3. 사용자 승인 후 다음 절차를 결정적으로 수행하십시오:
    - **문서 정제 (Refine):** 아래 **File Templates** 절의 **Closeout 템플릿**대로 새 문서를 작성. `<!-- required: ... -->` 주석은 **제거하지 마십시오**. frontmatter는 4→6 필드 전이 (`status`를 `done` 또는 `abandoned`로 변경, `closed: YYYY-MM-DD`와 `final-commit: <단축 hash>` 추가). 5개 본문 섹션 각각의 데이터 소스는 템플릿 주석 참조.
    - **아카이브 보관 (Archive):** `docs/plans/<task-id>.md`에 저장 (디렉토리 없으면 생성, 경로는 항상 고정).
-   - **임시 파일 정리 (Cleanup):** `.cube/plans/<task-id>.md` 삭제 + `.cube/plans/index.md`에서 해당 행 제거 (활성 0개면 파일 자체 삭제).
-   - Git 커밋: `git add docs/plans/ .cube/ && git commit -m "plan: Close and archive <task-id>"`
+   - **임시 파일 정리 (Cleanup):** `.gear/plans/<task-id>.md` 삭제 + `.gear/plans/index.md`에서 해당 행 제거 (활성 0개면 파일 자체 삭제).
+   - Git 커밋: `git add docs/plans/ .gear/ && git commit -m "plan: Close and archive <task-id>"`
 
 ---
 
@@ -130,7 +131,7 @@ Task ID를 결정하십시오:
 
 `--list` 실행 시:
 
-1. `.cube/plans/index.md`가 있으면 내용을 출력
+1. `.gear/plans/index.md`가 있으면 내용을 출력
 2. 없거나 활성 계획이 0개이면 "활성 계획이 없습니다." 출력
 
 ---
@@ -297,7 +298,7 @@ final-commit: <hash>
 
 > **Note:** `status: abandoned`(미완료 종료) 케이스도 동일 템플릿을 사용합니다. frontmatter `status` 값만 변경하고, §4·§5에 미달 사유와 잔여 작업을 명시하십시오.
 >
-> **Examples:** 활성 plan 형식은 `examples/cube-plan.md`, closeout 형식은 `examples/cube-plan-dev.md` 참조 (skill 디렉토리 기준 상대경로, 동일 task-id 쌍).
+> **Examples:** 활성 plan 형식은 `examples/gear-plan.md`, closeout 형식은 `examples/gear-plan-dev.md` 참조 (skill 디렉토리 기준 상대경로, 동일 task-id 쌍).
 
 ---
 
@@ -306,7 +307,7 @@ final-commit: <hash>
 - **Approval Gate:** Step 4에서 계획 초안을 반드시 사용자에게 제시하고, 명시적 승인 후에만 파일을 생성하십시오.
 - **No Push Policy:** `git push`는 절대 실행하지 마십시오.
 - **Accept Mode Only:** 이 스킬은 에이전트의 built-in plan mode를 사용하지 않습니다. 항상 accept/normal mode에서 실행하십시오.
-- **Git Tracking:** `.cube/plans/` 디렉토리는 git에 포함됩니다. `.gitignore`에 추가하지 마십시오.
+- **Git Tracking:** `.gear/plans/` 디렉토리는 git에 포함됩니다. `.gitignore`에 추가하지 마십시오.
 - **Commit Convention:** 커밋 메시지는 `plan:` prefix를 사용하며, prefix 이후 첫 글자는 대문자로 시작합니다.
 
 ---

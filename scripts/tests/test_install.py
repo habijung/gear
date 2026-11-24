@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -19,13 +20,14 @@ class InstallTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name).resolve()
-        self.repo = self.root / "cube"
+        self.repo = self.root / "gear"
         self.home = self.root / "home"
         self.repo.mkdir()
         self.home.mkdir()
         (self.repo / "scripts").mkdir()
         shutil.copyfile(INSTALLER, self.repo / "scripts/install.sh")
         shutil.copyfile(INSTALLER.parent / "pi_packages.py", self.repo / "scripts/pi_packages.py")
+        shutil.copyfile(INSTALLER.parent / "gear_setup.py", self.repo / "scripts/gear_setup.py")
         manifest = INSTALLER.parent.parent / "agents/pi/packages.txt"
         target = self.repo / "agents/pi/packages.txt"
         target.parent.mkdir(parents=True)
@@ -62,15 +64,15 @@ package.parent.mkdir(parents=True, exist_ok=True)
 package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
 ''')
         fake_pi.chmod(0o755)
-        (self.repo / "cube.sh").write_text("# Isolated alias fixture\n")
-        self.skills = ("cube-example", "cube-other")
+        (self.repo / "gear.sh").write_text("# Isolated alias fixture\n")
+        self.skills = ("gear-example", "gear-other")
         for name in self.skills:
             source = self.repo / "skills" / name
             source.mkdir(parents=True)
             (source / "SKILL.md").write_text("# Fixture\n")
         for relative, content in (
-            ("agents/claude/cube-status-line.sh", "#!/usr/bin/env bash\n"),
-            ("agents/gemini/policies/cube.toml", "# Fixture policy\n"),
+            ("agents/claude/gear-status-line.sh", "#!/usr/bin/env bash\n"),
+            ("agents/gemini/policies/gear.toml", "# Fixture policy\n"),
             ("agents/opencode/plugins/cmux-notify.js", "// Fixture plugin\n"),
         ):
             source = self.repo / relative
@@ -83,13 +85,16 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         self.env["FAKE_PI_LOG"] = str(self.pi_log)
         self.shell = "bash"
 
-    def install(self, *args):
+    def shell_env(self):
         env = self.env.copy()
         for name in ("BASH_ENV", "ENV", "ZDOTDIR"):
             env.pop(name, None)
+        return env
+
+    def install(self, *args):
         return subprocess.run(
             [self.shell, "scripts/install.sh", *args], cwd=self.repo,
-            env=env, input="", text=True, capture_output=True, timeout=15,
+            env=self.shell_env(), input="", text=True, capture_output=True, timeout=15,
         )
 
     def successful_install(self, *args):
@@ -114,11 +119,14 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         for agent, base in (("gemini", ".gemini"), ("opencode", ".config/opencode")):
             directory = self.home / base / "skills"
             directory.mkdir(parents=True, exist_ok=True)
-            link = directory / "cube-example"
-            link.symlink_to(self.repo / "skills/cube-example")
+            link = directory / "gear-example"
+            link.symlink_to(self.repo / "skills/gear-example")
             (directory / "unrelated.txt").write_text("Keep this file\n")
             links[agent] = link
         return links
+
+    def gear_alias(self):
+        return rf"\builtin \source {self.repo}/gear.sh"
 
     def check_inherited_startup_isolation(self):
         alternate_home = self.root / "alternate-home"
@@ -143,7 +151,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         self.assertEqual(list(alternate_home.iterdir()), [])
         self.assert_skills(".agents")
         self.assertIn(
-            f"source {self.repo}/cube.sh", (self.home / ".zshrc").read_text(),
+            self.gear_alias(), (self.home / ".zshrc").read_text(),
         )
         for name, value in inherited.items():
             self.assertEqual(self.env[name], value)
@@ -164,7 +172,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         for relative in (".pi/agent/skills", ".pi/.agents", ".claude", ".gemini", ".config/opencode"):
             self.assertFalse((self.home / relative).exists(), relative)
         rc = (self.home / ".zshrc").read_text()
-        self.assertIn(f"source {self.repo}/cube.sh", rc)
+        self.assertIn(self.gear_alias(), rc)
 
     def test_pi_reinstallation_keeps_existing_links_and_alias_registration(self):
         self.successful_install("pi")
@@ -178,7 +186,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
 
     def test_pi_reuses_opencode_installation_without_changing_its_plugin(self):
         self.successful_install("opencode")
-        skill = self.home / ".agents/skills/cube-example"
+        skill = self.home / ".agents/skills/gear-example"
         plugin = self.home / ".config/opencode/plugins/cmux-notify.js"
         before = (skill.lstat().st_ino, plugin.lstat().st_ino, os.readlink(plugin))
         self.successful_install("pi")
@@ -208,10 +216,10 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         self.assertIn("[pi]", output)
         self.assert_skills(".claude")
         self.assert_skills(".agents")
-        self.assertTrue((self.home / ".claude/cube-status-line.sh").is_symlink())
+        self.assertTrue((self.home / ".claude/gear-status-line.sh").is_symlink())
         settings = json.loads((self.home / ".claude/settings.json").read_text())
         self.assertEqual(settings["statusLine"]["type"], "command")
-        self.assertTrue((self.home / ".gemini/policies/cube.toml").is_symlink())
+        self.assertTrue((self.home / ".gemini/policies/gear.toml").is_symlink())
         self.assertTrue((self.home / ".config/opencode/plugins/cmux-notify.js").is_symlink())
         self.assertTrue((self.home / ".pi/agent/settings.json").is_file())
         check = self.successful_install("--check")
@@ -233,7 +241,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
                     self.assertFalse((self.home / ".gemini").exists())
                     self.assertFalse((self.home / ".config/opencode").exists())
                 elif agent == "gemini":
-                    self.assertTrue((self.home / ".gemini/policies/cube.toml").is_symlink())
+                    self.assertTrue((self.home / ".gemini/policies/gear.toml").is_symlink())
                 else:
                     self.assertTrue((self.home / ".config/opencode/plugins/cmux-notify.js").is_symlink())
 
@@ -285,15 +293,14 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
     def test_diagnostics_report_broken_shared_link_for_pi(self):
         self.prepare_claude()
         self.successful_install()
-        link = self.home / ".agents/skills/cube-example"
+        link = self.home / ".agents/skills/gear-example"
         link.unlink()
         link.symlink_to(self.root / "missing-skill")
         result = self.install("--check")
         self.assertGreater(result.returncode, 0)
         self.assertIn("[pi] Skills directory exists:", result.stdout)
-        pi_section = result.stdout.split("[pi] Skills directory exists:", 1)[1]
-        self.assertIn("cube-example: Broken or missing link", pi_section)
-        self.assertIn("gemini opencode pi", result.stdout)
+        self.assertIn("gear-example: Broken or missing link", result.stderr)
+        self.assertIn(str(link), result.stderr)
 
     def test_pi_preserves_existing_agent_settings_and_resources(self):
         originals = {
@@ -341,10 +348,483 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
     def test_selected_legacy_directory_is_removed_only_when_empty(self):
         directory = self.home / ".gemini/skills"
         directory.mkdir(parents=True)
-        (directory / "cube-example").symlink_to(self.repo / "skills/cube-example")
+        (directory / "gear-example").symlink_to(self.repo / "skills/gear-example")
         self.successful_install("gemini")
         self.assertFalse(directory.exists())
         self.assert_skills(".agents")
+
+    def cube_installation(self):
+        cube = self.root / "old Cube's checkout"
+        cube.mkdir()
+        (cube / "cube.sh").write_text("# Legacy fixture\n")
+        rc = self.home / ".zshrc"
+        rc.write_text(f"# Keep me\n\n# Cube AI Agent Alias\nsource {cube}/cube.sh\nexport KEEP=value\n")
+        links = {}
+        for base in (".claude", ".agents", ".gemini", ".config/opencode"):
+            for name in self.skills:
+                old = "cube-" + name[5:]
+                links[f"{base}/skills/{old}"] = f"skills/{old}"
+        links.update({
+            ".claude/cube-status-line.sh": "agents/claude/cube-status-line.sh",
+            ".gemini/policies/cube.toml": "agents/gemini/policies/cube.toml",
+            ".config/opencode/plugins/cmux-notify.js": "agents/opencode/plugins/cmux-notify.js",
+        })
+        for dest, src in links.items():
+            path = self.home / dest
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.symlink_to(cube / src)
+        command = str(self.home / ".claude/cube-status-line.sh")
+        (self.home / ".claude/settings.json").write_text(json.dumps({
+            "statusLine": {"type": "command", "command": command}, "theme": "personal",
+        }))
+        return cube, links
+
+    def test_explicit_migration_preview_activate_cleanup_and_reexecution(self):
+        cube, links = self.cube_installation()
+        rc = self.home / ".zshrc"
+        claude = self.home / ".claude/settings.json"
+        initial_rc, initial_claude = rc.read_bytes(), claude.read_bytes()
+        plugin = self.home / ".config/opencode/plugins/cmux-notify.js"
+        preview = self.successful_install("--preview", str(cube))
+        self.assertIn("PLAN: Write", preview)
+        self.assertIn("Legacy link retained until cleanup", preview)
+        self.assertEqual(rc.read_bytes(), initial_rc)
+        self.assertEqual(claude.read_bytes(), initial_claude)
+        self.assertFalse((self.home / ".agents/skills/gear-example").exists())
+        self.assertEqual(os.readlink(plugin), str(cube / links[str(plugin.relative_to(self.home))]))
+        self.assertNotEqual(self.install("--cleanup", str(cube)).returncode, 0)
+
+        output = self.successful_install("--activate", str(cube))
+        self.assertIn("(was " + str(cube), output)
+        self.assert_skills(".claude")
+        self.assert_skills(".agents")
+        self.assertEqual(rc.read_text(), f"# Keep me\n\n# Gear AI Agent Alias\n{self.gear_alias()}\nexport KEEP=value\n")
+        self.assertEqual(json.loads(claude.read_text()), {
+            "statusLine": {"type": "command", "command": str(self.home / ".claude/gear-status-line.sh")},
+            "theme": "personal",
+        })
+        self.assertEqual([p.read_bytes() for p in self.home.glob(".zshrc.gear-backup-*")], [initial_rc])
+        self.assertEqual([p.read_bytes() for p in claude.parent.glob(".settings.json.gear-backup-*")],
+                         [initial_claude])
+        for dest, src in links.items():
+            self.assertEqual(os.readlink(self.home / dest), str((self.repo if self.home / dest == plugin else cube) / src))
+        gear_link = self.home / ".agents/skills/gear-example"
+        inodes = gear_link.lstat().st_ino, plugin.lstat().st_ino, rc.stat().st_ino, claude.stat().st_ino
+        self.successful_install("--activate", str(cube))
+        self.assertEqual(inodes, (gear_link.lstat().st_ino, plugin.lstat().st_ino, rc.stat().st_ino, claude.stat().st_ino))
+        self.successful_install("--cleanup", str(cube))
+        self.successful_install("--cleanup", str(cube))
+        self.successful_install("--activate", str(cube))
+        for dest in links:
+            self.assertEqual((self.home / dest).is_symlink(), self.home / dest == plugin, dest)
+        self.assertEqual(self.pi_calls(), [])
+        self.assertTrue((cube / "cube.sh").exists())
+
+    def test_manual_rollback_before_cleanup_restores_cube_shell_and_plugin(self):
+        cube, links = self.cube_installation()
+        (cube / "cube.sh").write_text("export GEAR_FIXTURE=loaded\n")
+        rc = self.home / ".zshrc"
+        rc.write_text(f"# Cube AI Agent Alias\nsource {shlex.quote(str(cube / 'cube.sh'))}\n")
+        claude = self.home / ".claude/settings.json"
+        initial_rc, initial_claude = rc.read_bytes(), claude.read_bytes()
+        plugin_dest = ".config/opencode/plugins/cmux-notify.js"
+        plugin = self.home / plugin_dest
+        previous = Path(os.readlink(plugin))
+        previous.parent.mkdir(parents=True)
+        previous.write_text("// Previous plugin\n")
+        output = self.successful_install("--activate", str(cube))
+        self.assertEqual(os.readlink(plugin), str(self.repo / links[plugin_dest]))
+        backups = [Path(line.partition("Backup: ")[2]) for line in output.splitlines() if "Backup: " in line]
+        self.assertEqual(len(backups), 2)
+        for original in (rc, claude):
+            backup, = [path for path in backups if path.parent == original.parent]
+            original.write_bytes(backup.read_bytes())
+        old_plugin, = [line.partition(" (was ")[2][:-1] for line in output.splitlines()
+                       if f"Link {plugin} → " in line]
+        plugin.unlink()
+        plugin.symlink_to(old_plugin)
+        self.assertEqual(rc.read_bytes(), initial_rc)
+        self.assertEqual(claude.read_bytes(), initial_claude)
+        self.assertEqual(plugin.resolve(strict=True), previous)
+        self.assert_alias_loads_in_bash_and_zsh(rc)
+        if shutil.which("zsh"):
+            env = dict(self.shell_env(), ZDOTDIR=str(self.home))
+            env.pop("GEAR_FIXTURE", None)
+            result = subprocess.run(["zsh", "-i", "-c", 'printf %s "$GEAR_FIXTURE"'], env=env,
+                                    text=True, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "loaded")
+        self.assertTrue((self.home / ".agents/skills/cube-example").is_symlink())
+
+    def test_migration_keeps_user_links_and_custom_settings(self):
+        cube, _ = self.cube_installation()
+        custom = self.home / ".agents/skills/cube-example"
+        custom.unlink()
+        custom.symlink_to(self.root / "custom-dead-target")
+        policy = self.home / ".gemini/policies/cube.toml"
+        policy.unlink()
+        policy.write_text("# User policy\n")
+        claude = self.home / ".claude/settings.json"
+        claude.write_text('{"statusLine": {"type": "command", "command": "custom-gear-status-line.sh"}}\n')
+        gemini = self.home / ".gemini/settings.json"
+        gemini.write_text('{"security": {"enablePermanentToolApproval": false}, "theme": "custom"}\n')
+        before = claude.read_bytes(), gemini.read_bytes()
+        preview = self.successful_install("--preview", str(cube))
+        self.assertIn(f"Preserved unowned path: {custom}", preview)
+        self.successful_install("--activate", str(cube))
+        self.successful_install("--cleanup", str(cube))
+        self.assertEqual(os.readlink(custom), str(self.root / "custom-dead-target"))
+        self.assertEqual(policy.read_text(), "# User policy\n")
+        self.assertEqual((claude.read_bytes(), gemini.read_bytes()), before)
+
+    def test_cleanup_retains_owned_statusline_link_if_custom_command_may_use_it(self):
+        cube, _ = self.cube_installation()
+        settings = self.home / ".claude/settings.json"
+        custom = {"statusLine": {"type": "command", "command": 'exec ~/.claude/cube-"status-line".sh'}}
+        settings.write_text(json.dumps(custom))
+        self.successful_install("--activate", str(cube))
+        output = self.successful_install("--cleanup", str(cube))
+        self.assertIn("custom statusLine may depend on it", output)
+        self.assertTrue((self.home / ".claude/cube-status-line.sh").is_symlink())
+        self.assertFalse((self.home / ".agents/skills/cube-example").is_symlink())
+        self.assertEqual(json.loads(settings.read_text()), custom)
+
+    def test_cleanup_does_not_block_on_custom_statusline_if_no_old_link_exists(self):
+        cube, _ = self.cube_installation()
+        (self.home / ".claude/cube-status-line.sh").unlink()
+        settings = self.home / ".claude/settings.json"
+        custom = {"statusLine": {"type": "command", "command": "/opt/cube-status-line.sh"}}
+        settings.write_text(json.dumps(custom))
+        self.successful_install("--activate", str(cube))
+        output = self.successful_install("--cleanup", str(cube))
+        self.assertNotIn("custom statusLine may depend on it", output)
+        self.assertFalse((self.home / ".agents/skills/cube-example").is_symlink())
+        self.assertEqual(json.loads(settings.read_text()), custom)
+
+    def test_collision_on_new_destination_or_custom_plugin_aborts_before_mutations(self):
+        cube, _ = self.cube_installation()
+        rc = (self.home / ".zshrc").read_bytes()
+        path = self.home / ".agents/skills/gear-example"
+        path.mkdir()
+        result = self.install("--activate", str(cube))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"preserved existing path {path}", result.stderr)
+        self.assertEqual(list(path.iterdir()), [])
+        self.assertFalse((self.home / ".claude/skills/gear-example").is_symlink())
+        path.rmdir()
+        plugin = self.home / ".config/opencode/plugins/cmux-notify.js"
+        plugin.unlink()
+        plugin.symlink_to(self.root / "custom-plugin")
+        result = self.install("--activate", str(cube))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"preserved existing path {plugin}", result.stderr)
+        self.assertEqual(os.readlink(plugin), str(self.root / "custom-plugin"))
+        self.assertEqual((self.home / ".zshrc").read_bytes(), rc)
+        self.assertEqual(self.pi_calls(), [])
+
+    def test_migration_does_not_modify_custom_shell_registration(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        rc.write_text(f'[[ -f "{cube}/cube.sh" ]] && source "{cube}/cube.sh"\n')
+        before = rc.read_bytes()
+        result = self.install("--activate", str(cube))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("preserved unrecognized Cube shell registration", result.stderr)
+        self.assertEqual(rc.read_bytes(), before)
+        self.assertFalse((self.home / ".claude/gear-status-line.sh").is_symlink())
+
+    def test_fresh_install_preserves_conflicting_symlinks_and_symlinked_parent(self):
+        shared = self.home / ".agents"
+        external = self.root / "custom"
+        external.mkdir()
+        shared.symlink_to(external, target_is_directory=True)
+        failed = self.install("pi")
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("Preserved custom parent", failed.stderr)
+        self.assertEqual(list(external.iterdir()), [])
+        self.assertFalse((self.home / ".zshrc").exists())
+        self.assertEqual(self.pi_calls(), [])
+        shared.unlink()
+        link = shared / "skills/gear-example"
+        link.parent.mkdir(parents=True)
+        link.symlink_to(external / "missing")
+        failed = self.install("pi")
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(os.readlink(link), str(external / "missing"))
+        self.assertFalse((self.home / ".zshrc").exists())
+
+    def test_migration_can_select_one_agent_without_touching_other_resources(self):
+        cube, links = self.cube_installation()
+        result = self.install("pi")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("use --preview", result.stderr)
+        self.assertEqual(self.pi_calls(), [])
+        self.successful_install("--activate", str(cube), "pi")
+        self.assert_skills(".agents")
+        self.assertFalse((self.home / ".claude/gear-status-line.sh").is_symlink())
+        self.assertFalse((self.home / ".gemini/policies/gear.toml").is_symlink())
+        self.successful_install("--cleanup", str(cube), "pi")
+        for dest, src in links.items():
+            if dest.startswith(".agents/"):
+                self.assertFalse((self.home / dest).is_symlink())
+            else:
+                self.assertEqual(os.readlink(self.home / dest), str(cube / src))
+        self.assertEqual(self.pi_calls(), [])
+
+    def assert_alias_loads_in_bash_and_zsh(self, rc):
+        for shell in ("bash", "zsh"):
+            if shutil.which(shell):
+                with self.subTest(shell=shell):
+                    result = subprocess.run([shell, "-c", 'source "$1" && printf %s "$GEAR_FIXTURE"',
+                                             shell, str(rc)], env=self.shell_env(), text=True,
+                                            capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout, "loaded")
+
+    def test_alias_quotes_checkout_paths_for_bash_and_zsh(self):
+        new_repo = self.root / "habi's Gear checkout"
+        self.repo.rename(new_repo)
+        self.repo = new_repo
+        (self.repo / "gear.sh").write_text("export GEAR_FIXTURE=loaded\n")
+        startup = self.root / "startup"
+        startup.mkdir()
+        sentinel = self.root / "inherited-startup-ran"
+        script = startup / ".zshenv"
+        script.write_text(f'touch "{sentinel}"\n')
+        self.env.update(BASH_ENV=str(script), ENV=str(script), ZDOTDIR=str(startup))
+        self.successful_install("opencode")
+        self.assert_alias_loads_in_bash_and_zsh(self.home / ".zshrc")
+        self.assertFalse(sentinel.exists())
+
+    def test_migration_handles_mixed_line_endings_without_broken_source(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        before = rc.read_bytes().replace(b"# Cube AI Agent Alias\n", b"# Cube AI Agent Alias\r\n")
+        rc.write_bytes(before)
+        (self.repo / "gear.sh").write_text("export GEAR_FIXTURE=loaded\n")
+        self.successful_install("--activate", str(cube))
+        self.assert_alias_loads_in_bash_and_zsh(rc)
+        self.assertIn(f"{self.gear_alias()}\n".encode(), rc.read_bytes())
+
+    def test_alias_probe_rejects_registrations_inside_heredoc_or_compound(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        for opening, closing in (("cat <<'EXAMPLE'\n", "EXAMPLE\n"), ("if false; then\n", "fi\n"),
+                                 ("false &&\n", ""), ("true ||\n", ""), ("cat |\n", ""),
+                                 ("alias gear_gate='false &&'\ngear_gate\n", "")):
+            with self.subTest(opening=opening):
+                content = f"{opening}# Cube AI Agent Alias\nsource {cube}/cube.sh\n{closing}"
+                rc.write_text(content)
+                result = self.install("--activate", str(cube))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Cannot verify top-level shell registration", result.stderr)
+                self.assertEqual(rc.read_text(), content)
+                self.assertFalse((self.home / ".claude/gear-status-line.sh").is_symlink())
+        rc.write_text(f"# Cube AI Agent Alias\nsource {cube}/cube.sh\n")
+        self.successful_install("--activate", str(cube))
+        for content in (f"cat <<'EXAMPLE'\n# Gear AI Agent Alias\n{self.gear_alias()}\nEXAMPLE\n",
+                        f"false &&\n# Gear AI Agent Alias\n{self.gear_alias()}\n",
+                        f"alias gear_gate='false &&'\ngear_gate\n# Gear AI Agent Alias\n{self.gear_alias()}\n"):
+            rc.write_text(content)
+            for args in (("--check",), ("--cleanup", str(cube))):
+                result = self.install(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Cannot verify top-level shell registration", result.stderr)
+            self.assertTrue((self.home / ".agents/skills/cube-example").is_symlink())
+
+    def test_fresh_registration_is_inserted_before_user_commands(self):
+        rc = self.home / ".zshrc"
+        header = b"# Header\n\n"
+        user_code = b"alias source='false'\nreturn 0\n"
+        rc.write_bytes(header + user_code)
+        (self.repo / "gear.sh").write_text("export GEAR_FIXTURE=loaded\n")
+        self.successful_install("opencode")
+        self.assertEqual(rc.read_bytes(), header + f"# Gear AI Agent Alias\n{self.gear_alias()}\n".encode() + user_code)
+        self.assert_alias_loads_in_bash_and_zsh(rc)
+
+    def test_crlf_blank_line_before_registration_is_not_shell_whitespace(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        clean = rc.read_bytes()
+        rc.write_bytes(b" \r\n" + clean)
+        result = self.install("--activate", str(cube))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot verify top-level shell registration", result.stderr)
+        self.assertEqual(rc.read_bytes(), b" \r\n" + clean)
+        rc.write_bytes(clean)
+        self.successful_install("--activate", str(cube))
+        active = rc.read_bytes()
+        rc.write_bytes(b"\r\n" + active)
+        for args in (("--check",), ("--cleanup", str(cube))):
+            result = self.install(*args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Cannot verify top-level shell registration", result.stderr)
+        self.assertTrue((self.home / ".agents/skills/cube-example").is_symlink())
+
+    def test_cleanup_requires_exact_lf_lines_in_gear_block(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        self.successful_install("--activate", str(cube))
+        variants = (rc.read_bytes().replace(b"# Gear AI Agent Alias\n", b"# Gear AI Agent Alias\r\n"),
+                    f"# Gear AI Agent Alias\n{self.gear_alias()}".encode())
+        for original in variants:
+            with self.subTest(original=original):
+                rc.write_bytes(original)
+                for args in (("--check",), ("--cleanup", str(cube))):
+                    result = self.install(*args)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("cannot match the Gear marker", result.stderr)
+                self.assertEqual(rc.read_bytes(), original)
+                self.assertTrue((self.home / ".agents/skills/cube-example").is_symlink())
+
+    def test_source_path_identifies_the_loaded_gear_checkout(self):
+        shutil.copyfile(INSTALLER.parent.parent / "gear.sh", self.repo / "gear.sh")
+        self.successful_install("opencode")
+        for shell in ("bash", "zsh"):
+            if shutil.which(shell):
+                with self.subTest(shell=shell):
+                    result = subprocess.run([shell, "-c", 'unset GEAR_ALIASES_FROM; source "$1" &&'
+                                             ' printf %s "$GEAR_ALIASES_FROM"',
+                                             shell, str(self.home / ".zshrc")], env=self.shell_env(),
+                                            text=True, capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout, str(self.repo / "gear.sh"))
+
+    def test_unrecognized_gear_block_is_preserved_without_adding_another_registration(self):
+        alternate = self.root / "older-gear"
+        alternate.mkdir()
+        (alternate / "gear.sh").write_text("# Older Gear\n")
+        rc = self.home / ".zshrc"
+        exact_marker = "# Gear AI Agent Alias"
+        other_source = self.gear_alias().replace(str(self.repo), str(alternate))
+        cases = [(exact_marker, other_source), (exact_marker, f"{self.gear_alias()} # user annotation")]
+        for marker in (f"  {exact_marker}", f"{exact_marker} \t", "#  Gear\tAI  Agent Alias", "#Gear AI Agent Alias"):
+            cases.extend(((marker, self.gear_alias()), (marker, other_source)))
+        for marker, command in cases:
+            with self.subTest(marker=marker, command=command):
+                original = f"{marker}\n{command}\n"
+                rc.write_text(original)
+                result = self.install("opencode")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("cannot match the Gear marker", result.stderr)
+                self.assertEqual(rc.read_text(), original)
+                self.assertFalse((self.home / ".agents/skills/gear-example").is_symlink())
+
+    def test_shell_registration_does_not_treat_standalone_cr_as_a_new_line(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        original = f"# User comment\r# Cube AI Agent Alias\rsource {cube}/cube.sh\n".encode()
+        rc.write_bytes(original)
+        result = self.install("--activate", str(cube))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("standalone CR", result.stderr)
+        self.assertEqual(rc.read_bytes(), original)
+        self.assertFalse((self.home / ".agents/skills/gear-example").is_symlink())
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS inheritable ACL syntax")
+    def test_migration_does_not_stage_user_contents_under_inherited_access(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        original = rc.read_bytes()
+        subprocess.run(["/bin/chmod", "+a", "everyone allow read,search,file_inherit,directory_inherit",
+                        str(self.home)], check=True)
+        result = self.install("--activate", str(cube))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot verify private staging or backup permissions", result.stderr)
+        self.assertEqual(rc.read_bytes(), original)
+        self.assertEqual(list(self.home.glob(".zshrc.gear-backup-*")), [])
+        self.assertEqual(list(self.home.glob(".gear-write-*")), [])
+        self.assertFalse((self.home / ".agents/skills/gear-example").is_symlink())
+
+    @unittest.skipUnless(sys.platform == "darwin" or shutil.which("setfacl"), "ACL tooling not installed")
+    def test_migration_preserves_acl_and_mode_on_replaced_files(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        claude = self.home / ".claude/settings.json"
+        metadata = []
+        for path in (rc, claude):
+            path.chmod(0o640)
+            if sys.platform == "darwin":
+                subprocess.run(["/bin/chmod", "+a", "everyone deny execute", str(path)], check=True)
+                command = ["/bin/ls", "-bden", str(path)]
+                read_acl = lambda cmd: subprocess.check_output(cmd).splitlines()[1:]
+            else:
+                uid = 65534 if os.getuid() != 65534 else 65533
+                subprocess.run(["setfacl", "-m", f"u:{uid}:r--", str(path)], check=True)
+                command = ["getfacl", "-cpn", str(path)]
+                read_acl = subprocess.check_output
+            access = read_acl(command)
+            self.assertTrue(access)
+            metadata.append((path, command, access, path.stat().st_mode))
+        self.successful_install("--activate", str(cube))
+        for path, command, access, mode in metadata:
+            self.assertEqual(path.stat().st_mode, mode)
+            self.assertEqual(read_acl(command), access)
+
+    def test_migration_checks_backup_permissions_before_writing_contents(self):
+        cube, _ = self.cube_installation()
+        rc = self.home / ".zshrc"
+        original = rc.read_bytes()
+        # Simulate inherited access on the backup only, with normal staging permissions.
+        script = '''
+import pathlib
+import runpy
+import sys
+from unittest.mock import patch
+
+module = runpy.run_path('scripts/gear_setup.py')
+assert_private = module['assert_private']
+file_access = module['file_access']
+checked = []
+
+def access(path):
+    if '.gear-backup-' in path.name:
+        assert path.read_bytes() == b''
+        checked.append(path)
+        return (0o644, path.stat().st_uid, path.stat().st_gid), {}
+    return file_access(path)
+
+sys.argv = ['gear_setup.py', '--activate', sys.argv[1]]
+with patch.dict(assert_private.__globals__, {'file_access': access}):
+    result = module['main']()
+assert checked and not checked[0].exists()
+sys.exit(result)
+'''
+        result = subprocess.run([sys.executable, "-c", script, str(cube)], cwd=self.repo,
+                                env=self.shell_env(), capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Cannot verify private staging or backup permissions", result.stderr)
+        self.assertEqual(rc.read_bytes(), original)
+        self.assertFalse((self.home / ".agents/skills/gear-example").is_symlink())
+
+    def test_unsupported_python_fails_before_migration_touches_home(self):
+        cube, _ = self.cube_installation()
+        python = self.bin / "python3"
+        python.write_text("#!/bin/sh\nexit 1\n")
+        python.chmod(0o755)
+        before = (self.home / ".zshrc").read_bytes()
+        result = self.install("--activate", str(cube))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("3.8 or newer", result.stdout)
+        self.assertEqual((self.home / ".zshrc").read_bytes(), before)
+        self.assertFalse((self.home / ".agents/skills/gear-example").is_symlink())
+
+    def test_runtime_check_never_moves_or_merges_project_data(self):
+        project = self.root / "other project"
+        legacy = project / ".cube"
+        legacy.mkdir(parents=True)
+        (legacy / "review.md").write_bytes(b"legacy review\n")
+        output = self.successful_install("--runtime-check", str(project))
+        self.assertIn("Manual migration candidate", output)
+        gear = project / ".gear"
+        self.assertFalse(gear.exists())
+        gear.mkdir()
+        (gear / "review.md").write_bytes(b"gear review\n")
+        result = self.install("--runtime-check", str(project))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Nothing moved or merged", result.stderr)
+        self.assertEqual((legacy / "review.md").read_bytes(), b"legacy review\n")
+        self.assertEqual((gear / "review.md").read_bytes(), b"gear review\n")
 
     def pi_calls(self):
         if not self.pi_log.exists():

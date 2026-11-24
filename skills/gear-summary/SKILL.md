@@ -1,8 +1,8 @@
 ---
-name: cube-summary
+name: gear-summary
 description: 현재 대화 세션의 진행 상황을 요약하고, 새 세션에서 컨텍스트를 복구할 수 있는 프롬프트를 생성합니다.
 trigger:
-  - /cube-summary
+  - /gear-summary
   - 요약해줘
 argument-hint: "[--copy] [--web]"
 disable-model-invocation: false # Claude, User 모두 사용 가능
@@ -12,7 +12,7 @@ compatibility: opencode, claude, gemini
 
 # Session Summary Generator
 
-사용자가 `/cube-summary`를 입력하면 이 스킬이 트리거됩니다.
+사용자가 `/gear-summary`를 입력하면 이 스킬이 트리거됩니다.
 
 ## Instructions
 
@@ -79,36 +79,36 @@ Gemini(Web), Claude.ai 등 슬래시 커맨드를 지원하지 않는 환경에�
 
 ### 실행 절차
 
-1. **`.cube/` 초기화:** `.cube/` 디렉토리가 없으면 생성하고, `.cube/.gitignore`에 `summary.md`가 없으면 추가하십시오:
+1. **`.gear/` 초기화:** `.gear/` 디렉토리가 없으면 생성하십시오. `.gear/.gitignore`가 없으면 아래 내용으로 만들고, 이미 있으면 기존 규칙을 보존하면서 `summary.md`만 필요할 때 추가하십시오:
 
    ```gitignore
-   # Cube - Generated file tracking policy
+   # Gear - Generated file tracking policy
    # Tracked: plans/ (persistent, git-committed)
    # Ignored: temporary outputs
    review.md
    summary.md
    ```
 
-2. **파일 저장:** 요약 내용을 `{project_root}/.cube/summary.md`에 Write합니다. 화면에 마크다운 코드 블록을 출력하지 마십시오.
+2. **파일 저장:** 요약 내용을 `{project_root}/.gear/summary.md`에 Write합니다. 화면에 마크다운 코드 블록을 출력하지 마십시오.
 3. **클립보드 복사:** 다음 Bash 명령으로 크로스 플랫폼 클립보드에 복사합니다:
 
    ```bash
    if command -v pbcopy &>/dev/null; then
-     pbcopy < .cube/summary.md
+     pbcopy < .gear/summary.md
    elif command -v xclip &>/dev/null; then
-     xclip -selection clipboard < .cube/summary.md
+     xclip -selection clipboard < .gear/summary.md
    elif command -v xsel &>/dev/null; then
-     xsel --clipboard --input < .cube/summary.md
+     xsel --clipboard --input < .gear/summary.md
    elif command -v wl-copy &>/dev/null; then
-     wl-copy < .cube/summary.md
+     wl-copy < .gear/summary.md
    elif command -v clip.exe &>/dev/null; then
-     clip.exe < .cube/summary.md
+     clip.exe < .gear/summary.md
    else
      echo "⚠️ No clipboard tool found" >&2; exit 1
    fi
    ```
 
-4. **결과 안내:** 복사 성공 시 "`.cube/summary.md`에 저장 및 클립보드에 복사되었습니다.", 실패 시 에러 메시지를 출력합니다.
+4. **결과 안내:** 복사 성공 시 "`.gear/summary.md`에 저장 및 클립보드에 복사되었습니다.", 실패 시 에러 메시지를 출력합니다.
 
 > `--copy` 없이 실행하면 기존과 동일하게 화면에 마크다운 코드 블록만 출력합니다 (파일 저장 및 클립보드 복사 없음).
 

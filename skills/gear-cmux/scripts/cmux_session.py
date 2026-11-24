@@ -37,7 +37,7 @@ Restore:
     재개 명령을 대신 실행하지 않습니다. 검토한 뒤 각각 다른 패널에서 실행하세요.
 
 Env:
-    CUBE_CMUX_SAVE_DIR    저장 디렉토리 (기본: ~/Desktop)
+    GEAR_CMUX_SAVE_DIR    저장 디렉토리 (기본: ~/Desktop)
 """
 
 import datetime
@@ -53,7 +53,7 @@ import sys
 
 CMUX_DIR = os.path.expanduser("~/Library/Application Support/cmux")
 SESSION_FILE = os.path.join(CMUX_DIR, "session-com.cmuxterm.app.json")
-SAVE_DIR = os.path.expanduser(os.environ.get("CUBE_CMUX_SAVE_DIR", "~/Desktop"))
+SAVE_DIR = os.path.expanduser(os.environ.get("GEAR_CMUX_SAVE_DIR") or "~/Desktop")
 SAVE_PREFIX = "cmux-sessions-"
 SAVE_GLOB = os.path.join(SAVE_DIR, f"{SAVE_PREFIX}*.md")
 # 파일명 타임스탬프: YYMMDD-HHMM (예: cmux-sessions-260908-1712.md)
@@ -1007,7 +1007,7 @@ def write_save_file(panels, probe_cache=None, diagnostics=None):
         "",
         "## 데이터",
         "",
-        "`/cube-cmux restore`가 읽는 블록입니다. 직접 편집하지 마세요.",
+        "`/gear-cmux restore`가 읽는 블록입니다. 직접 편집하지 마세요.",
         "",
         "```json",
         json.dumps({"savedAt": stamp, "panels": [
@@ -1279,7 +1279,7 @@ def cmd_list():
     print(f"현재 세션 기록 {len(snapshot['panels'])}개\n")
     print_panel_rows(snapshot["panels"], snapshot["probe_cache"])
     print_diagnostics(snapshot)
-    print("\n저장하려면: /cube-cmux save")
+    print("\n저장하려면: /gear-cmux save")
 
 
 def cmd_save():
@@ -1314,13 +1314,13 @@ def load_saved():
     path = latest_save_file()
     if path is None:
         print(f"저장 파일이 없습니다: {SAVE_GLOB}")
-        print("먼저 `/cube-cmux save`를 실행해 주세요.")
+        print("먼저 `/gear-cmux save`를 실행해 주세요.")
         sys.exit(1)
 
     saved = read_save_file(path)
     if saved is None:
         print(f"저장 파일을 읽을 수 없습니다: {path}")
-        print("JSON 블록이 손상되었을 수 있습니다. `/cube-cmux save`로 새로 저장해 주세요.")
+        print("JSON 블록이 손상되었을 수 있습니다. `/gear-cmux save`로 새로 저장해 주세요.")
         sys.exit(1)
 
     return path, saved
@@ -1353,14 +1353,14 @@ def cmd_status():
                 for warning in panel.get("warnings", []):
                     print(f"{indent}근거/경고: {warning}")
     if result["uncertain"] or result["missing"]:
-        print("\n복구 명령을 확인하려면: /cube-cmux restore")
+        print("\n복구 명령을 확인하려면: /gear-cmux restore")
     else:
         print("저장된 세션이 모두 cmux 기록과 일치합니다. 실행 중임을 보장하지는 않습니다.")
 
     if result["added"]:
         print(f"\n저장 이후 새로 생긴 세션 {len(result['added'])}개 (저장 파일이 낡았습니다):")
         print_panel_rows(result["added"], snapshot["probe_cache"], index_width)
-        print("\n갱신하려면: /cube-cmux save")
+        print("\n갱신하려면: /gear-cmux save")
 
     print_diagnostics(snapshot)
 
@@ -1446,12 +1446,22 @@ def cmd_restore(arg=None):
                 return
 
     print("\n각 명령어는 서로 다른 패널에서 실행해야 합니다.")
-    print("경고를 확인한 뒤 하나씩 복사하려면: /cube-cmux restore <번호>")
+    print("경고를 확인한 뒤 하나씩 복사하려면: /gear-cmux restore <번호>")
 
 
 def main():
     args = sys.argv[1:]
     command = args[0] if args else "status"
+    if command in ("save", "status", "restore"):
+        save_dir = os.environ.get("GEAR_CMUX_SAVE_DIR")
+        old_dir = os.environ.get("CUBE_CMUX_SAVE_DIR")
+        if save_dir == "" or (save_dir is None and old_dir == ""):
+            print("GEAR_CMUX_SAVE_DIR에 저장 경로를 지정하거나 두 변수를 모두 해제해 ~/Desktop을 사용하세요.",
+                  file=sys.stderr)
+            sys.exit(1)
+        if save_dir is None and old_dir is not None:
+            print("CUBE_CMUX_SAVE_DIR 대신 GEAR_CMUX_SAVE_DIR에 기존 저장 경로를 지정하세요.", file=sys.stderr)
+            sys.exit(1)
     if command == "list":
         cmd_list()
     elif command == "save":

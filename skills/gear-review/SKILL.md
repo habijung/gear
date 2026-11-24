@@ -1,10 +1,10 @@
 ---
-name: cube-review
+name: gear-review
 description: >-
   코드 리뷰를 수행합니다. 기본적으로 git diff HEAD를 분석하며,
   파일 경로, 특정 커밋 해시, 커밋 범위를 인자로 지정할 수도 있습니다.
 trigger:
-  - /cube-review
+  - /gear-review
   - code review
   - review
   - 코드 리뷰
@@ -18,18 +18,18 @@ compatibility: opencode, claude, gemini, pi
 
 # Code Reviewer
 
-커밋 전 변경사항 또는 지정된 파일에 대해 코드 리뷰를 수행합니다. 기본으로는 채팅에 짧은 결과만 출력하며, `--save` 또는 `--clear`가 지정된 경우에만 상세 결과를 저장소 루트의 `.cube/review.md`에 저장합니다.
+커밋 전 변경사항 또는 지정된 파일에 대해 코드 리뷰를 수행합니다. 기본으로는 채팅에 짧은 결과만 출력하며, `--save` 또는 `--clear`가 지정된 경우에만 상세 결과를 저장소 루트의 `.gear/review.md`에 저장합니다.
 
 ## 사용법
 
 ```bash
-/cube-review                       # 기본: 전체 변경을 일반 리뷰 모델로 검토
-/cube-review src/Foo.m             # 특정 파일 리뷰
-/cube-review abc1234               # 특정 커밋 리뷰
-/cube-review abc1234..def5678      # 커밋 범위 리뷰
-/cube-review --heavy               # 이번 리뷰에 필요한 모델·thinking 상향 허용
-/cube-review --save                # 저장소 루트의 .cube/review.md 맨 위에 상세 결과 추가
-/cube-review --clear               # 저장소 루트의 .cube/review.md를 이번 상세 결과로 교체
+/gear-review                       # 기본: 전체 변경을 일반 리뷰 모델로 검토
+/gear-review src/Foo.m             # 특정 파일 리뷰
+/gear-review abc1234               # 특정 커밋 리뷰
+/gear-review abc1234..def5678      # 커밋 범위 리뷰
+/gear-review --heavy               # 이번 리뷰에 필요한 모델·thinking 상향 허용
+/gear-review --save                # 저장소 루트의 .gear/review.md 맨 위에 상세 결과 추가
+/gear-review --clear               # 저장소 루트의 .gear/review.md를 이번 상세 결과로 교체
 ```
 
 ---
@@ -59,11 +59,11 @@ compatibility: opencode, claude, gemini, pi
    | 인자가 16진수 7~40자 (예: abc1234)     | 단일 커밋 | `git -c log.showSignature=false show --no-relative --format= <commit>` |
    | 그 외 (예: src/Foo.m)                 | 파일 경로 | `git diff --no-relative HEAD -- ":(literal)$path"`                      |
 
-3. **변경사항 수집:** 위 모드에 맞는 명령어를 호출한 디렉터리에서 실행하십시오. 파일 경로 모드의 사용자 입력은 호출 위치 기준으로, `:(literal)`을 붙여 하나의 Git 인자로 전달하세요. 모든 모드에서 Git 명령의 경로 인자 끝에 저장소 루트 기준 제외 경로 `':(top,exclude,literal).cube/review.md'`를 붙이세요. 경로 구분자인 `--`가 없다면 제외 경로 앞에 추가하세요.
+3. **변경사항 수집:** 위 모드에 맞는 명령어를 호출한 디렉터리에서 실행하십시오. 파일 경로 모드의 사용자 입력은 호출 위치 기준으로, `:(literal)`을 붙여 하나의 Git 인자로 전달하세요. 모든 모드에서 Git 명령의 경로 인자 끝에 저장소 루트 기준 제외 경로 `':(top,exclude,literal).gear/review.md'`를 붙이세요. 경로 구분자인 `--`가 없다면 제외 경로 앞에 추가하세요.
    - diff를 실행하는 Git 명령에만 `GIT_LITERAL_PATHSPECS=0 GIT_GLOB_PATHSPECS=0 GIT_NOGLOB_PATHSPECS=0 GIT_ICASE_PATHSPECS=0`을 지정하세요. 상속된 설정 때문에 제외 규칙이 비활성화되거나 충돌하면 안 됩니다.
    - 커밋 범위는 `...`를 먼저 찾고, 없으면 `..`로 양 끝을 나누세요. 생략된 끝은 `HEAD`로 해석하세요. 단일 커밋의 해시와 범위 양 끝은 각각 `git rev-parse --verify --end-of-options "${ref}^{commit}"`으로 검증하세요. 범위는 검증된 커밋 ID를 입력과 같은 구분자로 다시 연결해 하나의 인자로 전달하세요. 커밋으로 해석되지 않거나 Git 명령이 실패하면 오류를 보고하고 중단하세요. 실패를 변경 없음으로 처리하지 마세요.
-4. 제외 적용 후 검토할 파일 변경이 없으면 "리뷰할 변경사항이 없습니다."를 출력하고 종료하십시오. 저장소 루트의 `.cube/review.md`만 지정한 경우도 여기에 해당합니다.
-5. **저장 요청이 있을 때만 헤더 레이블 기록** (`.cube/review.md` 상단에 표시할 메타데이터):
+4. 제외 적용 후 검토할 파일 변경이 없으면 "리뷰할 변경사항이 없습니다."를 출력하고 종료하십시오. 저장소 루트의 `.gear/review.md`만 지정한 경우도 여기에 해당합니다.
+5. **저장 요청이 있을 때만 헤더 레이블 기록** (`.gear/review.md` 상단에 표시할 메타데이터):
    - 워킹트리 / 파일 경로 모드: `git rev-parse --short HEAD` → `HEAD: <hash>`
    - 단일 커밋 모드: `git rev-parse --short <hash>` → `commit: <hash>`
    - 커밋 범위 모드: 검증된 양 끝 커밋을 각각 짧은 해시로 표시하고 입력과 같은 구분자 유지 → 예: `range: <start>..<end>`
@@ -158,19 +158,19 @@ compatibility: opencode, claude, gemini, pi
 
 두 기본 리뷰와 필요한 독립 2차 검토의 결과를 대조하세요. 같은 문제는 하나로 합치되, 추가 리뷰어만 발견한 유효한 지적도 반영하세요. 필요한 검토가 미완료라면 통과로 표시하지 마세요. 출력 원칙에 따라 채팅에는 짧은 최종 결과만 남기십시오.
 
-- **기본 실행:** `.cube/review.md`를 읽거나 쓰지 말고, 리뷰 저장을 위해 `.cube/`나 `.cube/.gitignore`를 생성하지 마세요.
-- **저장 요청 (`--save` 또는 `--clear`):** 변경사항이 있고 리뷰를 완료한 경우에만 저장하세요. 저장 직전에 원래 호출한 디렉토리를 기준으로 `git rev-parse --show-toplevel`을 실행해 저장소 루트의 절대 경로를 구하세요. 실패하면 아무 파일도 생성하거나 변경하지 말고 저장 실패를 보고하세요. 저장 디렉토리는 `{project_root}/.cube/`로 고정하고, 셸 명령에서 공백이 포함된 경로도 유지되도록 경로를 인용하세요. 이 기준은 저장에만 적용되며 리뷰 대상 경로의 호출 위치 기준은 바꾸지 마세요.
-- **저장 디렉토리:** `{project_root}/.cube/`가 없으면 생성하세요. 그 안의 `.gitignore`가 없다면 아래 내용으로 생성하고, 이미 있으면 그대로 두세요.
+- **기본 실행:** `.gear/review.md`를 읽거나 쓰지 말고, 리뷰 저장을 위해 `.gear/`나 `.gear/.gitignore`를 생성하지 마세요.
+- **저장 요청 (`--save` 또는 `--clear`):** 변경사항이 있고 리뷰를 완료한 경우에만 저장하세요. 저장 직전에 원래 호출한 디렉토리를 기준으로 `git rev-parse --show-toplevel`을 실행해 저장소 루트의 절대 경로를 구하세요. 실패하면 아무 파일도 생성하거나 변경하지 말고 저장 실패를 보고하세요. 저장 디렉토리는 `{project_root}/.gear/`로 고정하고, 셸 명령에서 공백이 포함된 경로도 유지되도록 경로를 인용하세요. 이 기준은 저장에만 적용되며 리뷰 대상 경로의 호출 위치 기준은 바꾸지 마세요.
+- **저장 디렉토리:** `{project_root}/.gear/`가 없으면 생성하세요. 그 안의 `.gitignore`가 없다면 아래 내용으로 생성하고, 이미 있으면 그대로 두세요.
 
   ```gitignore
-  # Cube - Generated file tracking policy
+  # Gear - Generated file tracking policy
   # Tracked: plans/ (persistent, git-committed)
   # Ignored: temporary outputs
   review.md
   summary.md
   ```
 
-- **저장 방식:** 새 상세 결과와 헤더를 `{project_root}/.cube/` 안의 임시 파일에 한 번 작성하세요. `--save`에서는 같은 디렉토리의 `review.md`가 있다면 구분 줄과 기존 바이트를 임시 파일 뒤에 이어 붙이세요. 파일 간 복사는 Bash에서 처리하고, 기존 내용을 읽기 도구나 명령 출력으로 모델에 가져오지 마세요. `--clear`가 있으면 `--save`를 함께 지정했더라도 기존 내용을 읽거나 이어 붙이지 않습니다. 임시 파일이 완성된 뒤에만 같은 디렉토리의 `review.md`를 교체하세요. 기존 파일을 먼저 삭제하지 말고, 저장이 실패하면 기존 기록을 보존하고 임시 파일을 정리하세요.
+- **저장 방식:** 새 상세 결과와 헤더를 `{project_root}/.gear/` 안의 임시 파일에 한 번 작성하세요. `--save`에서는 같은 디렉토리의 `review.md`가 있다면 구분 줄과 기존 바이트를 임시 파일 뒤에 이어 붙이세요. 파일 간 복사는 Bash에서 처리하고, 기존 내용을 읽기 도구나 명령 출력으로 모델에 가져오지 마세요. `--clear`가 있으면 `--save`를 함께 지정했더라도 기존 내용을 읽거나 이어 붙이지 않습니다. 임시 파일이 완성된 뒤에만 같은 디렉토리의 `review.md`를 교체하세요. 기존 파일을 먼저 삭제하지 말고, 저장이 실패하면 기존 기록을 보존하고 임시 파일을 정리하세요.
 - **저장 헤더** (모드별 형식):
   - 워킹트리 / 파일 경로: `# YYYY-MM-DD HH:MM | HEAD: <hash>`
   - 단일 커밋: `# YYYY-MM-DD HH:MM | commit: <hash>`

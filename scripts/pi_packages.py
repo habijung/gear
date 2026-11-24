@@ -1,4 +1,4 @@
-"""Install or locally diagnose Cube-managed Pi packages without loading extensions."""
+"""Install or locally diagnose Gear-managed Pi packages without loading extensions."""
 
 import argparse
 import json
@@ -73,7 +73,7 @@ def manage_packages(manifest, check, preflight=False):
     configured = read_packages(agent_dir)
     pi = shutil.which("pi")
     if not pi:
-        print("❌ [Pi] CLI not found; install Pi separately. Cube does not install Pi itself.")
+        print("❌ [Pi] CLI not found; install Pi separately. Gear does not install Pi itself.")
         return 1
     pi = str(Path(pi).resolve())
     if not check and os.environ.get("PI_OFFLINE", "").lower() in ("1", "true"):
@@ -102,11 +102,11 @@ def manage_packages(manifest, check, preflight=False):
         command = "update" if matches and version else "install"
         print(f"🔧 [Pi] {command}: {source}", flush=True)
         # Pi update <source> also visits project settings. A neutral working
-        # directory keeps Cube's operations scoped to the personal environment.
+        # directory keeps Gear's operations scoped to the personal environment.
         # Resolve an overridden agent directory before changing cwd as well.
         env = dict(os.environ, PI_CODING_AGENT_DIR=str(agent_dir))
         try:
-            with tempfile.TemporaryDirectory(prefix="cube-pi-") as directory:
+            with tempfile.TemporaryDirectory(prefix="gear-pi-") as directory:
                 result = subprocess.run([pi, command, source], cwd=directory, env=env)
             if result.returncode:
                 print(f"❌ [Pi] {source}: {command} failed (exit {result.returncode}).")

@@ -1,8 +1,8 @@
 ---
-name: cube-plan-dev
+name: gear-plan-dev
 description: 기존 계획을 로드하여 개발을 이어갑니다.
 trigger:
-  - /cube-plan-dev
+  - /gear-plan-dev
   - 계획 이어가기
   - 이어서 개발
   - start development
@@ -14,13 +14,13 @@ compatibility: opencode, claude, gemini
 
 # Plan Developer
 
-`.cube/plans/<task-id>.md`에 저장된 단일 계획 파일을 로드하여 개발을 수행합니다. Plan Agent가 수립한 계획을 Dev Agent가 별도 세션에서 이어받아 구현하고 최종 완료 처리까지 수행하는 비동기 핸드오프 스킬입니다.
+`.gear/plans/<task-id>.md`에 저장된 단일 계획 파일을 로드하여 개발을 수행합니다. Plan Agent가 수립한 계획을 Dev Agent가 별도 세션에서 이어받아 구현하고 최종 완료 처리까지 수행하는 비동기 핸드오프 스킬입니다.
 
 ## 사용법
 
 ```bash
-/cube-plan-dev                  # 활성 계획 자동 선택 (1개일 때)
-/cube-plan-dev auth-refactor    # task-id 명시
+/gear-plan-dev                  # 활성 계획 자동 선택 (1개일 때)
+/gear-plan-dev auth-refactor    # task-id 명시
 ```
 
 ---
@@ -31,16 +31,16 @@ compatibility: opencode, claude, gemini
 
 활성 계획을 선택하십시오:
 
-1. **task-id 인자가 있으면:** `.cube/plans/<task-id>.md` 존재 여부를 확인
+1. **task-id 인자가 있으면:** `.gear/plans/<task-id>.md` 존재 여부를 확인
 2. **인자가 없으면:**
-   - `.cube/plans/index.md`를 읽어 활성 계획 목록 확인
+   - `.gear/plans/index.md`를 읽어 활성 계획 목록 확인
    - **1개:** 자동 선택
    - **2개 이상:** 목록을 제시하고 사용자에게 선택 요청
-   - **0개:** "활성 계획이 없습니다. `/cube-plan`으로 새 계획을 생성하세요." 출력 후 종료
+   - **0개:** "활성 계획이 없습니다. `/gear-plan`으로 새 계획을 생성하세요." 출력 후 종료
 
 ### Step 2 — 컨텍스트 로드
 
-선택된 계획의 파일(`.cube/plans/<task-id>.md`) 전체를 읽어 다음 정보를 파악하십시오:
+선택된 계획의 파일(`.gear/plans/<task-id>.md`) 전체를 읽어 다음 정보를 파악하십시오:
 
 1. `1. Context` — 프로젝트 컨텍스트 및 기술 스택 확인
 2. `2. Overview` — 전체 목표 파악
@@ -79,7 +79,7 @@ compatibility: opencode, claude, gemini
 
 **진행 상황 갱신 규칙:**
 
-1. **체크박스 업데이트:** 각 작업 완료 시 `.cube/plans/<task-id>.md` 내의 해당 체크박스를 `[x]`로 변경하고 상단의 Summary 카운트(Done/Remaining)를 갱신
+1. **체크박스 업데이트:** 각 작업 완료 시 `.gear/plans/<task-id>.md` 내의 해당 체크박스를 `[x]`로 변경하고 상단의 Summary 카운트(Done/Remaining)를 갱신
 2. **단건 체크:** 체크박스는 완료 시 하나씩 체크 (벌크 체크 금지)
 3. **체크 해제 금지:** 이미 체크된 항목의 해제가 필요한 경우, 반드시 `6. Decisions`에 사유를 기록한 후 해제
 4. **계획 외 작업:** 계획에 없었으나 개발 중 필요해진 작업은 `### Unplanned` 섹션에 추가
@@ -92,9 +92,9 @@ compatibility: opencode, claude, gemini
 
 - **커밋 시점:** Phase 단위, 또는 의미 있는 작업 단위 완료 시
 - **커밋 메시지:** `plan: Update <task-id> progress`
-- **커밋 범위:** `.cube/plans/<task-id>.md` 파일만 포함 (코드 변경은 별도 커밋)
+- **커밋 범위:** `.gear/plans/<task-id>.md` 파일만 포함 (코드 변경은 별도 커밋)
 
-> **주의:** 코드 변경 커밋과 plan 진행 상황 커밋은 분리하십시오. 코드 커밋은 `cube-commit` 스킬 또는 프로젝트 컨벤션을 따르십시오.
+> **주의:** 코드 변경 커밋과 plan 진행 상황 커밋은 분리하십시오. 코드 커밋은 `gear-commit` 스킬 또는 프로젝트 컨벤션을 따르십시오.
 
 ### Step 6 — 계획 완료 및 종료 (Completion)
 
@@ -105,9 +105,9 @@ compatibility: opencode, claude, gemini
 
 조건 충족 시 다음 절차를 수행하십시오:
 
-1. `.cube/plans/index.md` 파일을 읽고, 해당 `<task-id>` 행의 `Status` 컬럼을 `Complete`로 즉시 업데이트합니다.
+1. `.gear/plans/index.md` 파일을 읽고, 해당 `<task-id>` 행의 `Status` 컬럼을 `Complete`로 즉시 업데이트합니다.
 2. 사용자에게 개발 완료를 보고하십시오 (Phase 완료 + AC 충족 양쪽 명시).
-3. 플랜을 공식적으로 닫고 최종 문서 정리를 위해, **`/cube-plan --close <task-id>` 명령어를 실행**하거나 사용자가 직접 입력하도록 안내하십시오.
+3. 플랜을 공식적으로 닫고 최종 문서 정리를 위해, **`/gear-plan --close <task-id>` 명령어를 실행**하거나 사용자가 직접 입력하도록 안내하십시오.
 
 > **AC 미달 상태로 종료해야 하는 경우** (예: 외부 의존성으로 인한 블로커): `6. Decisions`에 `status: abandoned` 결정 사유를 기록한 후, 사용자 승인을 받아 `--close`를 진행하십시오. closeout 문서의 `frontmatter status`는 `abandoned`로 설정됩니다.
 

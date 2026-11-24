@@ -20,6 +20,38 @@ cmux = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cmux)
 
 
+class SaveDirectoryTests(unittest.TestCase):
+    def test_legacy_or_empty_environment_does_not_fall_back_to_another_save_directory(self):
+        configurations = (({"CUBE_CMUX_SAVE_DIR": "/previous"}, "기존 저장 경로"),
+                          ({"CUBE_CMUX_SAVE_DIR": ""}, "~/Desktop"),
+                          ({"GEAR_CMUX_SAVE_DIR": ""}, "~/Desktop"))
+        for command in ("save", "status", "restore"):
+            for env, hint in configurations:
+                with self.subTest(command=command, env=env), \
+                        mock.patch.dict(os.environ, env, clear=True), \
+                        mock.patch.object(sys, "argv", [str(SCRIPT), command]), \
+                        mock.patch.object(cmux, "cmd_" + command) as handler, \
+                        contextlib.redirect_stderr(io.StringIO()) as output:
+                    with self.assertRaises(SystemExit) as error:
+                        cmux.main()
+                    self.assertEqual(error.exception.code, 1)
+                    self.assertIn("GEAR_CMUX_SAVE_DIR", output.getvalue())
+                    self.assertIn(hint, output.getvalue())
+                    handler.assert_not_called()
+
+    def test_gear_save_directory_reads_existing_snapshot_without_rewriting_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            legacy = Path(directory) / "cmux-sessions-251124-2114.md"
+            original = b"`/cube-cmux restore`\n\n```json\n{\"savedAt\": \"legacy\", \"panels\": []}\n```\n"
+            legacy.write_bytes(original)
+            with mock.patch.dict(os.environ, {"GEAR_CMUX_SAVE_DIR": directory}):
+                migrated = importlib.util.module_from_spec(SPEC)
+                SPEC.loader.exec_module(migrated)
+            self.assertEqual(migrated.latest_save_file(), str(legacy))
+            self.assertEqual(migrated.read_save_file(str(legacy))["panels"], [])
+            self.assertEqual(legacy.read_bytes(), original)
+
+
 class SessionTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
