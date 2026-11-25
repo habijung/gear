@@ -4,7 +4,7 @@
 #
 # Requires: jq, python3, curl, git (all standard on macOS)
 # Usage: add to ~/.claude/settings.json:
-#   "statusLine": { "type": "command", "command": "bash ~/.claude/claude-status-line.sh" }
+#   "statusLine": { "type": "command", "command": "bash ~/.claude/gear-status-line.sh" }
 # Debug: STATUSLINE_DEBUG=1 dumps stdin JSON to /tmp/claude_statusline_input.log
 
 input=$(cat)
