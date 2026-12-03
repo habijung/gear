@@ -43,6 +43,7 @@ If you are an AI agent, your first action is to **read `AGENTS.md`** and perform
 | **`gear-question`** | 병렬 탐색을 통한 코드 및 아키텍처 질의응답                   |
 | **`gear-review`**   | 3-Step 프로토콜 기반 코드 리뷰 (요청 시 상세 결과 저장)      |
 | **`gear-summary`**  | 세션 요약 및 컨텍스트 복구용 프롬프트 생성 (Web 호환)        |
+| **`gear-tasks`**    | 태스크 리스트를 고정 표 형식으로 출력하고 다음 할 일 제시    |
 
 ### 🔍 `gear-review` Key Features
 
