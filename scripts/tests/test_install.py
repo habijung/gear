@@ -284,11 +284,92 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         pi_section = output.split("[pi] Skills directory exists:", 1)[1]
         for name in self.skills:
             self.assertIn(f"{name}: Symlinked correctly", pi_section)
-        # --check remains a full-environment diagnostic; Gemini policy is absent.
-        self.assertGreater(result.returncode, 0)
-        self.assertNotIn("All systems nominal!", output)
+        # The recorded agent list limits diagnosis to Pi on this machine.
+        self.assertEqual(result.returncode, 0, output + result.stderr)
+        self.assertIn("Using recorded agents", output)
+        self.assertIn("All systems nominal!", output)
         for relative in (".claude", ".gemini", ".config/opencode"):
             self.assertFalse((self.home / relative).exists(), relative)
+
+    def test_diagnostics_without_record_still_cover_every_agent(self):
+        self.successful_install("pi")
+        (self.home / ".config/gear/agents").unlink()
+        result = self.install("--check")
+        # Without a record, --check remains a full-environment diagnostic.
+        self.assertGreater(result.returncode, 0)
+        self.assertNotIn("Using recorded agents", result.stdout)
+        self.assertNotIn("All systems nominal!", result.stdout)
+
+    def test_explicit_check_agents_override_the_record(self):
+        self.successful_install("pi")
+        result = self.install("--check", "claude")
+        self.assertGreater(result.returncode, 0)
+        self.assertNotIn("[pi]", result.stdout)
+        self.assertNotIn("Using recorded agents", result.stdout)
+        self.assertEqual(self.install("--check", "codex").returncode, 1)
+
+    def test_install_appends_agents_and_reuses_the_record(self):
+        self.successful_install("pi")
+        self.successful_install("gemini", "pi")
+        record = self.home / ".config/gear/agents"
+        self.assertEqual(record.read_text(), "pi\ngemini\n")
+        output = self.successful_install()
+        self.assertIn("Using recorded agents", output)
+        self.assertNotIn("Defaulting to", output)
+        self.assertFalse((self.home / ".config/opencode").exists())
+        self.assertEqual(record.read_text(), "pi\ngemini\n")
+
+    def test_recorded_list_ignores_comments_and_rejects_unknown_agents(self):
+        record = self.home / ".config/gear/agents"
+        record.parent.mkdir(parents=True)
+        record.write_text("# This PC\n\npi\n")
+        self.successful_install()
+        self.assertEqual(record.read_text(), "# This PC\npi\n")
+        self.assertFalse((self.home / ".gemini").exists())
+        record.write_text("pi\ncodex\n")
+        result = self.install("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Unknown agent in", result.stdout)
+
+    def test_record_merge_normalizes_hand_edited_lines(self):
+        record = self.home / ".config/gear/agents"
+        record.parent.mkdir(parents=True)
+        record.write_bytes(b"  gemini \r\npi")
+        check = self.install("--check")
+        self.assertIn("Using recorded agents from", check.stdout)
+        self.assertIn("gemini pi", check.stdout)
+        self.successful_install("opencode")
+        self.assertEqual(record.read_text(), "gemini\npi\nopencode\n")
+
+    def test_comment_only_record_falls_back_to_every_agent(self):
+        record = self.home / ".config/gear/agents"
+        record.parent.mkdir(parents=True)
+        record.write_text("# nothing yet\n")
+        result = self.install("--check")
+        self.assertNotIn("Using recorded agents", result.stdout)
+        self.assertGreater(result.returncode, 0)
+
+    def test_record_failures_warn_on_write_and_stop_on_read(self):
+        (self.home / ".config").mkdir()
+        (self.home / ".config/gear").write_text("not a directory\n")
+        output = self.successful_install("opencode")
+        self.assertIn("Could not record agents", output)
+        (self.home / ".config/gear").unlink()
+        (self.home / ".config/gear/agents").mkdir(parents=True)
+        result = self.install("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Cannot read agent record", result.stdout)
+
+    def test_symlinked_record_stays_a_symlink(self):
+        target = self.root / "dotfiles/agents"
+        target.parent.mkdir()
+        target.write_text("pi\n")
+        record = self.home / ".config/gear/agents"
+        record.parent.mkdir(parents=True)
+        record.symlink_to(target)
+        self.successful_install("opencode")
+        self.assertTrue(record.is_symlink())
+        self.assertEqual(target.read_text(), "pi\nopencode\n")
 
     def test_diagnostics_report_broken_shared_link_for_pi(self):
         self.prepare_claude()

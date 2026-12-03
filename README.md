@@ -62,10 +62,13 @@ If you are an AI agent, your first action is to **read `AGENTS.md`** and perform
 macOS 또는 Linux에서 Python 3.8 이상과 Bash가 필요합니다. 이 저장소를 영구 로컬 경로 `gear/`에 클론하고 그 루트에서 실행하세요. 기존 Cube 설치는 아래 전환 절차를 사용하세요.
 
 ```bash
-# 설치 전 전체 환경 진단
+# 설치 전 환경 진단 (기록이 없으면 전체, 있으면 기록된 에이전트만)
 bash ./scripts/install.sh --check
 
-# 기본 설치 (Claude, Gemini, OpenCode, Pi)
+# 지정한 에이전트만 진단
+bash ./scripts/install.sh --check claude pi
+
+# 기본 설치 (기록된 에이전트, 기록이 없으면 Claude, Gemini, OpenCode, Pi)
 bash ./scripts/install.sh
 
 # 특정 에이전트만 선택 설치
@@ -74,6 +77,14 @@ bash ./scripts/install.sh claude gemini
 # Pi만 선택 설치
 bash ./scripts/install.sh pi
 ```
+
+#### 이 PC의 에이전트 기록
+
+설치에 성공하면 선택한 에이전트를 이 PC의 기록 파일 `~/.config/gear/agents`에 한 줄씩 추가합니다. 인자 없는 기본 설치도 설치한 에이전트를 모두 기록합니다.
+
+- **사용:** 에이전트를 지정하지 않은 설치와 `--check`는 이 기록을 따르고, 기록이 없으면 전체 에이전트를 대상으로 합니다. 명령에 에이전트를 지정하면 기록보다 우선합니다.
+- **형식:** 허용 값은 `claude`, `gemini`, `opencode`, `pi`입니다. 빈 줄과 `#` 주석은 무시하고, 그 밖의 값이 있으면 오류로 중단합니다.
+- **변경:** 더 이상 쓰지 않는 에이전트는 해당 줄을 직접 지우세요. 파일을 지우면 전체 에이전트 대상으로 돌아갑니다. dotfiles 등으로 관리하는 심볼릭 링크도 링크를 유지한 채 갱신합니다.
 
 Skill은 다음 경로에 저장소 디렉터리의 심볼릭 링크로 설치합니다:
 
@@ -100,7 +111,7 @@ Pi를 선택하거나 기본 전체 설치를 실행하려면 **Pi CLI**도 먼�
 - **기기별 설정:** `PI_CODING_AGENT_DIR`을 지정하면 그 개인 환경을 사용합니다. 인증 정보·세션·기기별 설정은 저장소에 수집하지 않습니다.
 - **실행 중 세션:** 설치 과정은 Pi/Paseo를 재시작하거나 reload하지 않습니다. 갱신한 extension의 적용은 별도로 확인하세요.
 
-`--check`는 Pi 단독 설치 여부와 관계없이 전체 에이전트 환경을 진단합니다. 선택하지 않은 에이전트의 미설정 항목도 보고할 수 있습니다. Pi 진단은 CLI 존재, 개인 설정의 관리 package 등록 여부, `<agent-dir>/npm/node_modules/`의 package 이름·버전을 로컬에서만 확인합니다. 구형 global npm 설치는 이 관리 경로에 없으면 복구 설치 대상으로 보고합니다. 다운로드·업데이트·extension 로딩·최신 버전 조회는 하지 않으므로, 정상 결과가 실행 호환성이나 최신 버전을 보장하지는 않습니다.
+Pi 진단은 CLI 존재, 개인 설정의 관리 package 등록 여부, `<agent-dir>/npm/node_modules/`의 package 이름·버전을 로컬에서만 확인합니다. 구형 global npm 설치는 이 관리 경로에 없으면 복구 설치 대상으로 보고합니다. 다운로드·업데이트·extension 로딩·최신 버전 조회는 하지 않으므로, 정상 결과가 실행 호환성이나 최신 버전을 보장하지는 않습니다.
 
 ### 2. 기존 Cube 설치 전환
 

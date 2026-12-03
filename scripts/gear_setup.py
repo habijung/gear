@@ -426,7 +426,8 @@ class Setup:
             if mode == "check":
                 if "claude" in self.agents:
                     self.inspect(self.claude_settings, True)
-                self.inspect(self.gemini_settings)
+                if "gemini" in self.agents:
+                    self.inspect(self.gemini_settings)
             else:
                 # Keep legacy registrations if the alias was reintroduced after activation.
                 if not self.errors:
