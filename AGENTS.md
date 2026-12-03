@@ -70,7 +70,8 @@ To maintain documentation quality and consistency, this project uses **`markdown
    ---
    ```
 
-3. Follow the **Topic-based Indexing** convention (`- **Topic:** Instruction`) for better AI indexing.
+3. See [`skills/README.md`](skills/README.md#-how-to-create-a-skill-universal-template) for the full frontmatter rules.
+4. Follow the **Topic-based Indexing** convention (`- **Topic:** Instruction`) for better AI indexing.
 
 ## 📜 Development Conventions
 

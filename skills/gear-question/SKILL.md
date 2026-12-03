@@ -1,13 +1,7 @@
 ---
 name: gear-question
-description: 코드에 대한 질문을 하면 그에 대한 답을 설명합니다. 코드를 수정하지 않습니다.
-trigger:
-  - /gear-question
-  - 질문
-  - 코드 질문
-  - explain
+description: 코드에 대한 질문을 하면 그에 대한 답을 설명합니다. 코드를 수정하지 않습니다. 사용자가 코드나 프로젝트에 대해 질문할 때 사용합니다.
 argument-hint: "[질문1] [질문2] [질문3] ..."
-disable-model-invocation: false # Claude, User 모두 사용 가능
 allowed-tools: Task, Read
 compatibility: opencode, claude, gemini
 ---
@@ -30,4 +24,4 @@ compatibility: opencode, claude, gemini
 
 ---
 
-**Updated At:** 2026. 4. 11.
+**Updated At:** 2026. 12. 3.

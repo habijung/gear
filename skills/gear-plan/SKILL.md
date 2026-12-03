@@ -1,10 +1,6 @@
 ---
 name: gear-plan
 description: 구현 계획을 수립하고 .gear/plans/ 디렉토리에 저장합니다.
-trigger:
-  - /gear-plan
-  - 계획 세워줘
-  - plan
 argument-hint: '[task-id] "설명" [--list] [--close task-id]'
 disable-model-invocation: true
 allowed-tools: Bash, Read, Grep
@@ -312,4 +308,4 @@ final-commit: <hash>
 
 ---
 
-**Updated At:** 2026. 5. 15.
+**Updated At:** 2026. 12. 3.

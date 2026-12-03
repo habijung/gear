@@ -1,11 +1,7 @@
 ---
 name: gear-commit
-description: 변경 사항에 대해 커밋을 수행하거나 커밋 메시지를 추천할 때 사용되는 스킬입니다.
-trigger:
-  - /gear-commit
-  - commit
+description: 변경 사항을 커밋하거나 커밋 메시지를 추천합니다. 사용자가 커밋이나 커밋 메시지 추천을 요청할 때 사용합니다.
 argument-hint: "[메시지 힌트 또는 키워드]"
-disable-model-invocation: false # Claude, User 모두 사용 가능
 allowed-tools: Bash
 compatibility: opencode, claude, gemini
 ---
@@ -135,4 +131,4 @@ refactor: Split ThemeManager into store and view layers
 
 ---
 
-**Updated At:** 2026. 5. 17.
+**Updated At:** 2026. 12. 3.

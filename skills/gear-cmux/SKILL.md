@@ -1,13 +1,7 @@
 ---
 name: gear-cmux
-description: cmux 패널의 AI 에이전트 세션을 파일로 저장하고, cmux 세션 복원이 실패했을 때 누락된 세션의 재개 명령어를 안내합니다.
-trigger:
-  - /gear-cmux
-  - 세션 저장
-  - 세션 복구
-  - cmux
+description: cmux 패널의 AI 에이전트 세션을 파일로 저장하고, cmux 세션 복원이 실패했을 때 누락된 세션의 재개 명령어를 안내합니다. 사용자가 세션 저장이나 세션 복구를 요청할 때 사용합니다.
 argument-hint: "[list | save | status | restore [번호]]"
-disable-model-invocation: false # Claude, User 모두 사용 가능
 allowed-tools: Bash
 compatibility: opencode, claude, gemini, pi
 ---
@@ -122,4 +116,4 @@ python3 -m unittest discover -s skills/gear-cmux/tests -p 'test_*.py' -v
 
 ---
 
-**Updated At:** 2026. 10. 12.
+**Updated At:** 2026. 12. 3.

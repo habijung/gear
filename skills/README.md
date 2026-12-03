@@ -23,26 +23,27 @@ skills/
 
 ## 📝 How to Create a Skill (Universal Template)
 
-Gemini CLI, Claude Code, OpenCode 모두에서 완벽하게 호환되도록 다음 규격을 엄격히 준수하세요.
+여러 하네스(Claude Code, Codex, Pi, Antigravity, Gemini CLI, OpenCode)에서 호환되도록 [Agent Skills 사양](https://agentskills.io/specification)을 기준으로 다음 규격을 따르세요.
 
 1. **YAML Frontmatter (필수):** 파일 최상단에 `---`로 둘러싸인 메타데이터를 작성합니다.
 2. **Name Matching & Namespace:** `name` 속성의 값은 반드시 **`gear-kebab-case`** 형태의 소문자여야 하며, **디렉토리 이름과 정확히 일치**해야 합니다. (전역 스킬과의 이름 충돌을 방지하기 위함입니다)
-3. **Description:** 에이전트가 언제 호출해야 할지 알 수 있도록 명확하고 간결하게(250자 이내) 작성합니다.
-4. **Argument Hint (선택):** `argument-hint` 필드로 스킬 호출 시 사용자에게 표시할 입력 힌트를 지정합니다. (Claude Code 전용)
-5. **Updated At (필수):** 파일 본문 마지막에 `---` 구분선과 함께 `**Updated At:** YYYY. M. D.` 형식으로 작성 날짜를 기록합니다.
+3. **Description (필수):** 무엇을 하는지를 250자 이내로 작성하고, 에이전트가 스스로 호출할 수 있는 스킬이면 언제 사용하는지(예: "사용자가 ~를 요청할 때 사용합니다.")도 함께 적습니다. 하네스는 `name`과 `description`만 보고 스킬 자동 사용 여부를 판단하므로, 사용 시점 문구는 `trigger` 같은 별도 필드가 아니라 여기에 적습니다.
+4. **Optional Standard Fields:** `compatibility`(지원 환경 서술)와 `allowed-tools`를 필요할 때 사용합니다.
+5. **Harness-specific Fields (선택):** 실제로 필요한 경우에만 사용하고, 기본값은 적지 않습니다.
+   - `argument-hint`: 스킬 호출 시 표시할 입력 힌트 (Claude Code)
+   - `disable-model-invocation: true`: 에이전트가 스스로 호출하지 못하게 하고 사용자 호출만 허용 (Claude Code, Pi, OpenCode). 기본값 `false`는 적지 않습니다.
+6. **Unsupported Fields:** `trigger`처럼 어느 하네스도 읽지 않는 필드는 사용하지 않습니다.
+7. **Updated At (필수):** 파일 본문 마지막에 `---` 구분선과 함께 `**Updated At:** YYYY. M. D.` 형식으로 작성 날짜를 기록합니다.
 
 ### 📄 Example `SKILL.md`
 
 ```markdown
 ---
 name: gear-frontend-reviewer
-description: React 또는 Vue.js 프론트엔드 코드에 대한 리뷰를 요청할 때 사용되는 스킬
-argument-hint: "[파일 경로 또는 PR 번호]"
-# Claude-specific
-disable-model-invocation: false
+description: React 또는 Vue.js 프론트엔드 코드를 리뷰합니다. 사용자가 프론트엔드 코드 리뷰를 요청할 때 사용합니다.
+argument-hint: "[파일 경로 또는 PR 번호]" # Claude Code 전용 (선택)
 allowed-tools: Read Grep
-# OpenCode-specific
-compatibility: opencode, claude, gemini
+compatibility: claude, codex, gemini, antigravity, opencode, pi
 ---
 
 # Frontend Code Reviewer

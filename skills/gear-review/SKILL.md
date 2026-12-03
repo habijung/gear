@@ -3,15 +3,8 @@ name: gear-review
 description: >-
   코드 리뷰를 수행합니다. 기본적으로 git diff HEAD를 분석하며,
   파일 경로, 특정 커밋 해시, 커밋 범위를 인자로 지정할 수도 있습니다.
-trigger:
-  - /gear-review
-  - code review
-  - review
-  - 코드 리뷰
-  - 리뷰해줘
-  - 커밋 전 확인
+  사용자가 코드 리뷰, 리뷰, 커밋 전 확인을 요청할 때 사용합니다.
 argument-hint: "[파일 경로 | <hash> | <hash>..<hash>] [--heavy] [--save] [--clear]"
-disable-model-invocation: false # 슬래시 명령 및 AI 의도 감지 모두 허용
 allowed-tools: Read, Grep, Bash, Task
 compatibility: opencode, claude, gemini, pi
 ---
@@ -201,4 +194,4 @@ compatibility: opencode, claude, gemini, pi
 
 ---
 
-**Updated At:** 2026. 10. 19.
+**Updated At:** 2026. 12. 3.
