@@ -38,7 +38,10 @@ class InstallTests(unittest.TestCase):
         self.bin.mkdir()
         self.pi_log = self.root / "pi-calls.jsonl"
         fake_pi = self.bin / "pi"
-        fake_pi.write_text(f"#!{sys.executable}\n" + '''import json
+        # A shebang cannot quote a path with spaces (e.g. Xcode's Python), so a
+        # shell wrapper pins this interpreter without depending on PATH.
+        fake_pi.write_text(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} \"$0.py\" \"$@\"\n")
+        Path(f"{fake_pi}.py").write_text('''import json
 import os
 from pathlib import Path
 import sys
@@ -78,7 +81,8 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
             source = self.repo / relative
             source.parent.mkdir(parents=True, exist_ok=True)
             source.write_text(content)
-        self.env = dict(os.environ, HOME=str(self.home), SHELL="/bin/zsh")
+        # Apple's Python caches bytecode under $HOME/Library unless this is set.
+        self.env = dict(os.environ, HOME=str(self.home), SHELL="/bin/zsh", PYTHONDONTWRITEBYTECODE="1")
         for name in ("PI_CODING_AGENT_DIR", "PI_OFFLINE", "FAKE_PI_FAIL", "FAKE_PI_NOOP"):
             self.env.pop(name, None)
         self.env["PATH"] = str(self.bin) + os.pathsep + os.environ["PATH"]
