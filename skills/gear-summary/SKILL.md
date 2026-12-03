@@ -29,7 +29,7 @@ compatibility: opencode, claude, gemini
 
 - `## 1. Core Goal`: 이 세션에서 달성하려는 핵심 목표에 대한 상세 설명.
 - `## 2. Architecture & Key Context` (Optional): 기술적 설계, 데이터 파이프라인, 아키텍처 다이어그램 등 주요 컨텍스트 명시.
-- `## 3. Current Status`: 완료된 작업(✅)과 진행 중/미완료 작업(⏳)을 명확히 구분.
+- `## 3. Current Status`: `gear-tasks`의 Output Format(진행 막대와 `# | 태스크 | 상태 | 결과·비고` 표)을 사용하고, 세션에서 쓴 태스크 번호를 유지. 세션 목표 줄과 "다음:" 줄은 각각 `## 1. Core Goal`, `## 5. Next Steps`가 맡으므로 생략. `gear-tasks`를 읽을 수 없으면 같은 4열 표와 `✅ 완료`·`🔄 진행 중`·`⏳ 대기`·`⏸ 보류`·`❌ 취소` 상태만 사용.
 - `## 4. Key Decisions & Constraints`: 세션 중 내려진 주요 결정 사항 및 반드시 준수해야 할 제약/규칙 기록.
 - `## 5. Next Steps`: 다음에 수행할 작업 목록을 우선순위 순으로 작성.
 
@@ -121,4 +121,4 @@ Gemini(Web), Claude.ai 등 슬래시 커맨드를 지원하지 않는 환경에�
 
 ---
 
-**Updated At:** 2026. 4. 9.
+**Updated At:** 2026. 12. 3.
