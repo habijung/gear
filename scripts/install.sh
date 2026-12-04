@@ -35,7 +35,8 @@ fi
 
 for agent in "$@"; do
   case "$agent" in
-    claude|gemini|opencode|pi) ;;
+    claude|agy|opencode|pi) ;;
+    gemini) echo "❌ Gemini CLI was replaced by Antigravity CLI; use agy instead of gemini."; exit 1 ;;
     *) echo "❌ Unknown agent or option: $agent"; exit 1 ;;
   esac
 done
@@ -52,7 +53,8 @@ if [[ $# -eq 0 && ( -e "$AGENTS_FILE" || -L "$AGENTS_FILE" ) ]]; then
     agent="${agent%"${agent##*[![:space:]]}"}"
     case "$agent" in
       ''|'#'*) ;;
-      claude|gemini|opencode|pi) set -- "$@" "$agent" ;;
+      claude|agy|opencode|pi) set -- "$@" "$agent" ;;
+      gemini) echo "❌ Gemini CLI was replaced by Antigravity CLI; change gemini to agy in $AGENTS_FILE."; exit 1 ;;
       *) echo "❌ Unknown agent in $AGENTS_FILE: $agent"; exit 1 ;;
     esac
   done < "$AGENTS_FILE"
@@ -84,8 +86,8 @@ if [[ "$mode" == check ]]; then
 fi
 
 if [[ $# -eq 0 ]]; then
-  echo "ℹ️  No agents specified. Defaulting to: claude, gemini, opencode, pi"
-  set -- claude gemini opencode pi
+  echo "ℹ️  No agents specified. Defaulting to: claude, agy, opencode, pi"
+  set -- claude agy opencode pi
 fi
 
 # Normalize agent lines and a missing final newline while merging; keep comments as written.

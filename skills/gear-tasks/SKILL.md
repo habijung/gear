@@ -1,7 +1,7 @@
 ---
 name: gear-tasks
 description: 세션의 전체 태스크 리스트를 고정된 표 형식으로 출력하고 현재 진행 상황과 다음 할 일을 알려 줍니다. 사용자가 태스크 리스트, 할 일 목록, 진행 상황, 어디까지 했는지를 물을 때 사용합니다.
-compatibility: claude, codex, gemini, antigravity, opencode, pi
+compatibility: claude, codex, antigravity, opencode, pi
 ---
 
 # Task List
@@ -10,7 +10,7 @@ compatibility: claude, codex, gemini, antigravity, opencode, pi
 
 ## Instructions
 
-1. **Source:** 에이전트에 내장 할 일 도구(예: Claude Code `TaskList`, Codex `update_plan`, Gemini CLI `write_todos`, OpenCode `todowrite`)가 있고 이 세션의 태스크가 기록되어 있으면 그 목록을 기준으로 삼으세요. 없으면 현재 대화에서 요청·승인·완료된 일을 모아 목록을 만드세요. 기억이 불확실한 항목은 지어내지 말고 결과·비고에 `확인 필요`라고 적으세요.
+1. **Source:** 에이전트에 내장 할 일 도구(예: Claude Code `TaskList`, Codex `update_plan`, Antigravity CLI `update_steps`, OpenCode `todowrite`)가 있고 이 세션의 태스크가 기록되어 있으면 그 목록을 기준으로 삼으세요. 없으면 현재 대화에서 요청·승인·완료된 일을 모아 목록을 만드세요. 기억이 불확실한 항목은 지어내지 말고 결과·비고에 `확인 필요`라고 적으세요.
    - 도구 상태는 `pending`→`⏳ 대기`, `in_progress`→`🔄 진행 중`, `completed`→`✅ 완료`, `blocked`→`⏸ 보류`, `cancelled`→`❌ 취소`로 옮기고, 그 밖의 상태(`deleted` 등)는 표에서 제외하세요. 도구에 없는 상태는 대화에 근거가 있을 때만 쓰세요.
 2. **Numbering:** 이 세션에서 이미 붙인 번호가 있으면 도구의 ID나 목록 순서보다 우선해 그대로 유지하고, 없으면 도구 목록 순서대로 1부터 붙이세요. 새 태스크는 마지막 번호 뒤에 추가하고, 완료·취소된 태스크도 지우거나 번호를 다시 매기지 마세요.
 3. **Output:** 아래 `## Output Format`을 그대로 따르세요. 열·상태 기호·순서를 바꾸지 마세요.

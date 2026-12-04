@@ -3,7 +3,7 @@ name: gear-question
 description: 코드에 대한 질문을 하면 그에 대한 답을 설명합니다. 코드를 수정하지 않습니다. 사용자가 코드나 프로젝트에 대해 질문할 때 사용합니다.
 argument-hint: "[질문1] [질문2] [질문3] ..."
 allowed-tools: Task, Read
-compatibility: opencode, claude, gemini
+compatibility: opencode, claude, antigravity
 ---
 
 # 질의 응답 스킬
@@ -14,7 +14,7 @@ compatibility: opencode, claude, gemini
 
 사용자가 요청한 질문을 다음과 같이 조사하고 답변하세요:
 
-- **Investigation Strategy:** 여러 질문(주제)이 주어졌을 경우, 각 환경에서 제공하는 자체 서브 에이전트(예: Gemini의 `generalist`, Claude의 `Task/Explore` 등) 또는 탐색 도구를 백그라운드(Background) 혹은 병렬(Parallel)로 실행하여 정보를 수집합니다.
+- **Investigation Strategy:** 여러 질문(주제)이 주어졌을 경우, 각 환경에서 제공하는 자체 서브 에이전트(예: Claude의 `Task/Explore` 등) 또는 탐색 도구를 백그라운드(Background) 혹은 병렬(Parallel)로 실행하여 정보를 수집합니다.
 - **Consolidated Reporting:** 수집된 결과를 종합하여 한 번에 사용자에게 보고합니다.
 
 ## Guidelines

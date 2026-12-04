@@ -3,7 +3,7 @@ name: gear-commit
 description: 변경 사항을 커밋하거나 커밋 메시지를 추천합니다. 사용자가 커밋이나 커밋 메시지 추천을 요청할 때 사용합니다.
 argument-hint: "[메시지 힌트 또는 키워드]"
 allowed-tools: Bash
-compatibility: opencode, claude, gemini
+compatibility: opencode, claude, antigravity
 ---
 
 # Commit Assistant

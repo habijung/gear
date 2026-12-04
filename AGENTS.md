@@ -1,6 +1,6 @@
 # Gear ⚙️ - Project Context
 
-This directory contains **Gear**, a unified configuration and instruction system designed to synchronize and manage AI agent behavior (Gemini CLI, Claude Code, OpenCode, Pi) across different environments.
+This directory contains **Gear**, a unified configuration and instruction system designed to synchronize and manage AI agent behavior (Claude Code, Antigravity CLI `agy`, OpenCode, Pi) across different environments.
 
 ## 🎯 Project Overview
 
@@ -26,7 +26,7 @@ To maintain documentation quality and consistency, this project uses **`markdown
 ## 📂 Directory Overview
 
 - **Main Technologies:** Bash/Zsh scripting, Python 3 standard library, Markdown-based AI Instructions (Skills).
-- **Architecture:** Modular "Skills" (`skills/`) symlinked to `~/.claude/skills/` for Claude Code and shared `~/.agents/skills/` for Gemini CLI, OpenCode, and Pi, automated via `scripts/install.sh` with repeatable skill links and explicit latest-package reconciliation for Pi. Pi discovers the shared path directly; do not create `~/.pi/.agents/skills/` or duplicate skills.
+- **Architecture:** Modular "Skills" (`skills/`) symlinked to `~/.claude/skills/` for Claude Code and shared `~/.agents/skills/` for Antigravity CLI (`agy` 1.5.16+), OpenCode, and Pi, automated via `scripts/install.sh` with repeatable skill links and explicit latest-package reconciliation for Pi. Pi discovers the shared path directly; do not create `~/.pi/.agents/skills/` or duplicate skills.
 
 - **`skills/`**: The core of the system. Contains modular AI instructions.
   - Each skill (e.g., `gear-summary`, `gear-commit`) is a standalone directory with a `SKILL.md` file.
@@ -37,7 +37,6 @@ To maintain documentation quality and consistency, this project uses **`markdown
   - `pi_packages.py`: Standard-library Python 3 helper for Pi package preflight, scoped CLI operations, and read-only local diagnosis.
 - **`agents/`**: Agent-specific configurations and resources, organized by agent name.
   - `claude/`: Claude Code specific resources (e.g., `gear-status-line.sh`).
-  - `gemini/`: Gemini CLI policy (`policies/gear.toml`).
   - `opencode/`: OpenCode specific resources (e.g., `plugins/cmux-notify.js`).
   - `pi/packages.txt`: Gear-managed, unversioned npm package sources (`pi-web-access`, `pi-subagents`).
 - **`templates/`**: Templates for project-specific instructions (e.g., `AGENTS.md`) to be used in local repositories.
@@ -51,7 +50,7 @@ To maintain documentation quality and consistency, this project uses **`markdown
 > **CRITICAL:** Always run the diagnostic check **before** performing a new installation or update.
 
 1. **Diagnose Environment (Mandatory):** `bash ./scripts/install.sh --check [agents...]`
-2. **Install/Update:** `bash ./scripts/install.sh [agents...]` (e.g., `bash ./scripts/install.sh claude gemini` or `bash ./scripts/install.sh pi`). Each successful installation appends the selected agents to the per-machine record `~/.config/gear/agents` (one agent per line; blank lines and `#` comments are ignored; remove a line by hand to stop using an agent, or delete the file to return to all agents). Without agent arguments, installation and `--check` use that record, or all agents (Claude, Gemini, OpenCode, Pi) when no record exists. Pi-only installation registers the shared shell aliases and skills and installs/updates only Gear-managed Pi packages, without installing other agents' resources. Bash and Python 3.8+ are required on macOS/Linux; Pi selection additionally requires the Pi CLI. Gear does not install/update Pi itself. Package commands run outside the project to avoid project-scoped updates. Preserve personal settings and resource filters; skip/report version constraints and duplicate package declarations rather than overwriting them. Gear-owned links in deprecated Gemini/OpenCode skill paths are cleaned up only when the respective agent is selected. `--check` diagnoses only the explicit or recorded agents, and the full environment when neither exists.
+2. **Install/Update:** `bash ./scripts/install.sh [agents...]` (e.g., `bash ./scripts/install.sh claude agy` or `bash ./scripts/install.sh pi`). Each successful installation appends the selected agents to the per-machine record `~/.config/gear/agents` (one agent per line; blank lines and `#` comments are ignored; remove a line by hand to stop using an agent, or delete the file to return to all agents). Without agent arguments, installation and `--check` use that record, or all agents (Claude, agy, OpenCode, Pi) when no record exists. `gemini` is rejected with a hint to use `agy`, because Gemini CLI reached end of service for individual users. Pi-only installation registers the shared shell aliases and skills and installs/updates only Gear-managed Pi packages, without installing other agents' resources. Bash and Python 3.8+ are required on macOS/Linux; Pi selection additionally requires the Pi CLI. Gear does not install/update Pi itself. Package commands run outside the project to avoid project-scoped updates. Preserve personal settings and resource filters; skip/report version constraints and duplicate package declarations rather than overwriting them. Gear-owned links in the deprecated per-agent skill paths for agy (`~/.gemini/skills/`) and OpenCode (`~/.config/opencode/skills/`) are cleaned up only when the respective agent is selected; agy also reads `~/.gemini/skills/`, so stale links there would duplicate skills. `--check` diagnoses only the explicit or recorded agents, and the full environment when neither exists.
    - **Pi diagnosis boundary:** `--check` checks CLI presence, personal package declarations, and managed local package metadata under `<agent-dir>/npm/node_modules/` without network or extension loading. Legacy global npm installs outside that path require managed reinstallation. Do not claim runtime compatibility or latest-version verification. Honor `PI_CODING_AGENT_DIR`; installation fails when `PI_OFFLINE=1` or `true`.
    - **Session safety:** Do not restart/reload active Pi/Paseo sessions or run real package updates merely to test installer changes. Use the isolated HOME and fake Pi CLI regression tests.
 3. **Apply Aliases:** Open a new terminal or source the startup file shown by the diagnostic after installation.
@@ -66,7 +65,7 @@ To maintain documentation quality and consistency, this project uses **`markdown
    ---
    name: gear-name
    description: "Brief description"
-   compatibility: opencode, claude, gemini
+   compatibility: claude, antigravity, opencode, pi
    ---
    ```
 

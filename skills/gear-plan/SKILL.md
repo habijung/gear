@@ -4,7 +4,7 @@ description: 구현 계획을 수립하고 .gear/plans/ 디렉토리에 저장�
 argument-hint: '[task-id] "설명" [--list] [--close task-id]'
 disable-model-invocation: true
 allowed-tools: Bash, Read, Grep
-compatibility: opencode, claude, gemini
+compatibility: opencode, claude, antigravity
 ---
 
 # Plan Creator

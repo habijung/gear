@@ -6,7 +6,7 @@ description: >-
   사용자가 코드 리뷰, 리뷰, 커밋 전 확인을 요청할 때 사용합니다.
 argument-hint: "[파일 경로 | <hash> | <hash>..<hash>] [--heavy] [--save] [--clear]"
 allowed-tools: Read, Grep, Bash, Task
-compatibility: opencode, claude, gemini, pi
+compatibility: opencode, claude, antigravity, pi
 ---
 
 # Code Reviewer
@@ -76,7 +76,6 @@ compatibility: opencode, claude, gemini, pi
 | ----------- | ------------ | ---------------------------------------------------- |
 | Claude Code | `Task`       | `subagent_type: general-purpose`, `background: true` |
 | OpenCode    | `task`       | `subagent_type: <호스트에 등록된 generalist 계열>`   |
-| Gemini CLI  | `generalist` | `generalist(request: string)`                        |
 | Pi          | `subagent`   | 호스트가 제공하는 호출 형식 사용                      |
 
 호출 전에 [모델 전략](#모델-전략)을 적용하세요. 확인된 일반 모델·thinking 조합으로 충분하면 사용자에게 재확인을 요청하지 말고 바로 실행하세요. 실제 실행 조합이나 비용 등급을 확인하기 위해 시험 호출하지 마세요. 실행이 실패하면 미완료 사유를 보고하고 다른 조합으로 자동 재시도하지 마세요.

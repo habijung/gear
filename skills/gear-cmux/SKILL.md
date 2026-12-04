@@ -3,7 +3,7 @@ name: gear-cmux
 description: cmux 패널의 AI 에이전트 세션을 파일로 저장하고, cmux 세션 복원이 실패했을 때 누락된 세션의 재개 명령어를 안내합니다. 사용자가 세션 저장이나 세션 복구를 요청할 때 사용합니다.
 argument-hint: "[list | save | status | restore [번호]]"
 allowed-tools: Bash
-compatibility: opencode, claude, gemini, pi
+compatibility: opencode, claude, antigravity, pi
 ---
 
 # cmux Session Keeper

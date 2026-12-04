@@ -1,6 +1,6 @@
 # Agent Skills
 
-이 디렉토리는 Claude, Gemini, OpenCode 등 호환되는 AI 에이전트들이 공통으로 사용하는 **Agent Skills**를 저장하는 곳입니다.
+이 디렉토리는 Claude, Antigravity, OpenCode, Pi 등 호환되는 AI 에이전트들이 공통으로 사용하는 **Agent Skills**를 저장하는 곳입니다.
 
 ## 🌟 What are Agent Skills?
 
@@ -23,7 +23,7 @@ skills/
 
 ## 📝 How to Create a Skill (Universal Template)
 
-여러 하네스(Claude Code, Codex, Pi, Antigravity, Gemini CLI, OpenCode)에서 호환되도록 [Agent Skills 사양](https://agentskills.io/specification)을 기준으로 다음 규격을 따르세요.
+여러 하네스(Claude Code, Codex, Pi, Antigravity, OpenCode)에서 호환되도록 [Agent Skills 사양](https://agentskills.io/specification)을 기준으로 다음 규격을 따르세요.
 
 1. **YAML Frontmatter (필수):** 파일 최상단에 `---`로 둘러싸인 메타데이터를 작성합니다.
 2. **Name Matching & Namespace:** `name` 속성의 값은 반드시 **`gear-kebab-case`** 형태의 소문자여야 하며, **디렉토리 이름과 정확히 일치**해야 합니다. (전역 스킬과의 이름 충돌을 방지하기 위함입니다)
@@ -43,7 +43,7 @@ name: gear-frontend-reviewer
 description: React 또는 Vue.js 프론트엔드 코드를 리뷰합니다. 사용자가 프론트엔드 코드 리뷰를 요청할 때 사용합니다.
 argument-hint: "[파일 경로 또는 PR 번호]" # Claude Code 전용 (선택)
 allowed-tools: Read Grep
-compatibility: claude, codex, gemini, antigravity, opencode, pi
+compatibility: claude, codex, antigravity, opencode, pi
 ---
 
 # Frontend Code Reviewer
@@ -77,7 +77,7 @@ compatibility: claude, codex, gemini, antigravity, opencode, pi
 각 에이전트별로 분산된 환경 설정을 줄이기 위해, 범용 에이전트들은 통합 디렉토리인 `~/.agents/skills`를 활용하는 것을 권장합니다.
 이 저장소의 스킬들은 다음 경로에 심볼릭 링크로 연결하여 사용할 수 있습니다:
 
-- **Universal (Gemini CLI, OpenCode):** `~/.agents/skills/` (관리 포인트 일원화)
+- **Universal (Antigravity CLI 1.5.16+, OpenCode, Pi):** `~/.agents/skills/` (관리 포인트 일원화)
 - **Claude Code (전용 규격):** `~/.claude/skills/`
 
 추후 `scripts/install.sh` 스크립트를 통해 위 경로들에 대한 심볼릭 링크 생성을 자동화할 수 있습니다.

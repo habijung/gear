@@ -3,7 +3,7 @@ name: gear-summary
 description: 현재 대화 세션의 진행 상황을 요약하고, 새 세션에서 컨텍스트를 복구할 수 있는 프롬프트를 생성합니다. 사용자가 세션 요약이나 컨텍스트 복구 프롬프트를 요청할 때 사용합니다.
 argument-hint: "[--copy] [--web]"
 allowed-tools: Read, Write, Bash
-compatibility: opencode, claude, gemini
+compatibility: opencode, claude, antigravity
 ---
 
 # Session Summary Generator

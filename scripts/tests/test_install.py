@@ -75,7 +75,6 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
             (source / "SKILL.md").write_text("# Fixture\n")
         for relative, content in (
             ("agents/claude/gear-status-line.sh", "#!/usr/bin/env bash\n"),
-            ("agents/gemini/policies/gear.toml", "# Fixture policy\n"),
             ("agents/opencode/plugins/cmux-notify.js", "// Fixture plugin\n"),
         ):
             source = self.repo / relative
@@ -120,7 +119,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
 
     def legacy_links(self):
         links = {}
-        for agent, base in (("gemini", ".gemini"), ("opencode", ".config/opencode")):
+        for agent, base in (("agy", ".gemini"), ("opencode", ".config/opencode")):
             directory = self.home / base / "skills"
             directory.mkdir(parents=True, exist_ok=True)
             link = directory / "gear-example"
@@ -216,14 +215,14 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
     def test_default_installation_includes_pi_and_existing_agent_resources(self):
         self.prepare_claude()
         output = self.successful_install()
-        self.assertIn("Defaulting to: claude, gemini, opencode, pi", output)
+        self.assertIn("Defaulting to: claude, agy, opencode, pi", output)
         self.assertIn("[pi]", output)
         self.assert_skills(".claude")
         self.assert_skills(".agents")
         self.assertTrue((self.home / ".claude/gear-status-line.sh").is_symlink())
         settings = json.loads((self.home / ".claude/settings.json").read_text())
         self.assertEqual(settings["statusLine"]["type"], "command")
-        self.assertTrue((self.home / ".gemini/policies/gear.toml").is_symlink())
+        self.assertFalse((self.home / ".gemini").exists())
         self.assertTrue((self.home / ".config/opencode/plugins/cmux-notify.js").is_symlink())
         self.assertTrue((self.home / ".pi/agent/settings.json").is_file())
         check = self.successful_install("--check")
@@ -231,7 +230,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         self.assertIn("All systems nominal!", check)
 
     def test_existing_agents_remain_individually_installable(self):
-        for agent in ("claude", "gemini", "opencode"):
+        for agent in ("claude", "agy", "opencode"):
             with self.subTest(agent=agent):
                 self.home = self.root / f"home-{agent}"
                 self.home.mkdir()
@@ -244,8 +243,9 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
                 if agent == "claude":
                     self.assertFalse((self.home / ".gemini").exists())
                     self.assertFalse((self.home / ".config/opencode").exists())
-                elif agent == "gemini":
-                    self.assertTrue((self.home / ".gemini/policies/gear.toml").is_symlink())
+                elif agent == "agy":
+                    # agy reads the shared skills path; nothing goes under ~/.gemini.
+                    self.assertFalse((self.home / ".gemini").exists())
                 else:
                     self.assertTrue((self.home / ".config/opencode/plugins/cmux-notify.js").is_symlink())
 
@@ -259,7 +259,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
             self.assertEqual((link.parent / "unrelated.txt").read_text(), "Keep this file\n")
 
     def test_legacy_cleanup_only_applies_to_selected_agent(self):
-        for selected in ("gemini", "opencode"):
+        for selected in ("agy", "opencode"):
             with self.subTest(selected=selected):
                 links = self.legacy_links()
                 self.successful_install(selected)
@@ -314,14 +314,26 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
 
     def test_install_appends_agents_and_reuses_the_record(self):
         self.successful_install("pi")
-        self.successful_install("gemini", "pi")
+        self.successful_install("agy", "pi")
         record = self.home / ".config/gear/agents"
-        self.assertEqual(record.read_text(), "pi\ngemini\n")
+        self.assertEqual(record.read_text(), "pi\nagy\n")
         output = self.successful_install()
         self.assertIn("Using recorded agents", output)
         self.assertNotIn("Defaulting to", output)
         self.assertFalse((self.home / ".config/opencode").exists())
-        self.assertEqual(record.read_text(), "pi\ngemini\n")
+        self.assertEqual(record.read_text(), "pi\nagy\n")
+
+    def test_gemini_is_rejected_with_a_hint_to_use_agy(self):
+        result = self.install("gemini")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("use agy instead of gemini", result.stdout)
+        record = self.home / ".config/gear/agents"
+        record.parent.mkdir(parents=True)
+        record.write_text("gemini\n")
+        result = self.install("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("change gemini to agy", result.stdout)
+        self.assertFalse((self.home / ".gemini").exists())
 
     def test_recorded_list_ignores_comments_and_rejects_unknown_agents(self):
         record = self.home / ".config/gear/agents"
@@ -338,12 +350,12 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
     def test_record_merge_normalizes_hand_edited_lines(self):
         record = self.home / ".config/gear/agents"
         record.parent.mkdir(parents=True)
-        record.write_bytes(b"  gemini \r\npi")
+        record.write_bytes(b"  agy \r\npi")
         check = self.install("--check")
         self.assertIn("Using recorded agents from", check.stdout)
-        self.assertIn("gemini pi", check.stdout)
+        self.assertIn("agy pi", check.stdout)
         self.successful_install("opencode")
-        self.assertEqual(record.read_text(), "gemini\npi\nopencode\n")
+        self.assertEqual(record.read_text(), "agy\npi\nopencode\n")
 
     def test_comment_only_record_falls_back_to_every_agent(self):
         record = self.home / ".config/gear/agents"
@@ -434,7 +446,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         directory = self.home / ".gemini/skills"
         directory.mkdir(parents=True)
         (directory / "gear-example").symlink_to(self.repo / "skills/gear-example")
-        self.successful_install("gemini")
+        self.successful_install("agy")
         self.assertFalse(directory.exists())
         self.assert_skills(".agents")
 
@@ -451,7 +463,6 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
                 links[f"{base}/skills/{old}"] = f"skills/{old}"
         links.update({
             ".claude/cube-status-line.sh": "agents/claude/cube-status-line.sh",
-            ".gemini/policies/cube.toml": "agents/gemini/policies/cube.toml",
             ".config/opencode/plugins/cmux-notify.js": "agents/opencode/plugins/cmux-notify.js",
         })
         for dest, src in links.items():
@@ -546,9 +557,10 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         custom = self.home / ".agents/skills/cube-example"
         custom.unlink()
         custom.symlink_to(self.root / "custom-dead-target")
+        # Gemini CLI policies are no longer managed, even when Cube created them.
         policy = self.home / ".gemini/policies/cube.toml"
-        policy.unlink()
-        policy.write_text("# User policy\n")
+        policy.parent.mkdir(parents=True)
+        policy.symlink_to(cube / "agents/gemini/policies/cube.toml")
         claude = self.home / ".claude/settings.json"
         claude.write_text('{"statusLine": {"type": "command", "command": "custom-gear-status-line.sh"}}\n')
         gemini = self.home / ".gemini/settings.json"
@@ -559,7 +571,7 @@ package.write_text(json.dumps({"name": name, "version": "2.0.0"}))
         self.successful_install("--activate", str(cube))
         self.successful_install("--cleanup", str(cube))
         self.assertEqual(os.readlink(custom), str(self.root / "custom-dead-target"))
-        self.assertEqual(policy.read_text(), "# User policy\n")
+        self.assertEqual(os.readlink(policy), str(cube / "agents/gemini/policies/cube.toml"))
         self.assertEqual((claude.read_bytes(), gemini.read_bytes()), before)
 
     def test_cleanup_retains_owned_statusline_link_if_custom_command_may_use_it(self):

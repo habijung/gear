@@ -4,7 +4,7 @@ description: 기존 계획을 로드하여 개발을 이어갑니다.
 argument-hint: "[task-id]"
 disable-model-invocation: true
 allowed-tools: Bash, Read, Write, Grep, Task
-compatibility: opencode, claude, gemini
+compatibility: opencode, claude, antigravity
 ---
 
 # Plan Developer

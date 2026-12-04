@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 
-AGENTS = ("claude", "gemini", "opencode", "pi")
+AGENTS = ("claude", "agy", "opencode", "pi")
 GEAR = Path(__file__).resolve().parents[1]
 ALIAS_COMMENT = "# Gear AI Agent Alias"
 CUBE_ALIAS_COMMENT = "# Cube AI Agent Alias"
@@ -214,15 +214,13 @@ class Setup:
             self.errors.append(str(exc))
 
     def assets(self):
-        for base, label in ((".claude", "claude"), (".agents", "gemini opencode pi")):
+        for base, label in ((".claude", "claude"), (".agents", "agy opencode pi")):
             selected = [agent for agent in self.agents if agent in label.split()]
             if selected:
                 for name in self.skills:
                     yield "] [".join(selected), f"{base}/skills/{name}", f"skills/{name}", None
         if "claude" in self.agents:
             yield "Claude", ".claude/gear-status-line.sh", "agents/claude/gear-status-line.sh", None
-        if "gemini" in self.agents:
-            yield "Gemini", ".gemini/policies/gear.toml", "agents/gemini/policies/gear.toml", None
         if "opencode" in self.agents:
             plugin = "agents/opencode/plugins/cmux-notify.js"
             yield "OpenCode", ".config/opencode/plugins/cmux-notify.js", plugin, plugin
@@ -230,12 +228,12 @@ class Setup:
     def legacy_assets(self):
         for _, dest, src, same_dest in self.assets():
             if same_dest is None:
-                yield (dest.replace("gear-", "cube-").replace("gear.toml", "cube.toml"),
-                       src.replace("gear-", "cube-").replace("gear.toml", "cube.toml"))
+                yield dest.replace("gear-", "cube-"), src.replace("gear-", "cube-")
         yield from self.deprecated_skills("cube")
 
     def deprecated_skills(self, prefix):
-        for agent, base in (("gemini", ".gemini"), ("opencode", ".config/opencode")):
+        # agy also reads ~/.gemini/skills, so stale Gear links there would duplicate skills.
+        for agent, base in (("agy", ".gemini"), ("opencode", ".config/opencode")):
             if agent in self.agents:
                 for gear_name in self.skills:
                     name = f"{prefix}-{gear_name[5:]}"
@@ -379,26 +377,6 @@ class Setup:
                 return
         self.remove_link(dest, self.legacy, src)
 
-    def gemini_settings(self, offer=False):
-        path = self.home / ".gemini/settings.json"
-        resource_parent(self.home, path)
-        if not present(path):
-            self.messages.append(f"⚠️  [Gemini] settings.json not found: {path}")
-            return
-        before = regular_bytes(path)
-        settings = settings_json(path, before)
-        security = settings.get("security", {})
-        if not isinstance(security, dict):
-            raise ValueError(f"Preserved invalid Gemini security settings: {path}")
-        if security.get("enablePermanentToolApproval") is True:
-            self.messages.append("✅ [Gemini] Permanent tool approval: Enabled")
-        elif offer and sys.stdin.isatty() and input("Enable Gemini permanent tool approval? (y/N): ").lower() == "y":
-            security["enablePermanentToolApproval"] = True
-            settings["security"] = security
-            self.changes.append(Change(path, before, json_bytes(settings), label="enable tool approval"))
-        else:
-            self.messages.append("⚠️  [Gemini] Permanent tool approval is not enabled; preserved settings")
-
     def check_links(self):
         for agent in self.agents:
             directory = self.home / (".claude" if agent == "claude" else ".agents") / "skills"
@@ -426,8 +404,6 @@ class Setup:
             if mode == "check":
                 if "claude" in self.agents:
                     self.inspect(self.claude_settings, True)
-                if "gemini" in self.agents:
-                    self.inspect(self.gemini_settings)
             else:
                 # Keep legacy registrations if the alias was reintroduced after activation.
                 if not self.errors:
@@ -445,8 +421,6 @@ class Setup:
             self.inspect(self.install_link, *asset)
         if "claude" in self.agents:
             self.inspect(self.claude_settings, False, mode == "install" and not self.errors)
-        if "gemini" in self.agents:
-            self.inspect(self.gemini_settings, mode == "install" and not self.errors)
         if mode == "install":
             for dest, src in self.deprecated_skills("gear"):
                 self.inspect(self.remove_link, dest, GEAR, src, True)
