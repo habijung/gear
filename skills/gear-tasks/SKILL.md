@@ -48,6 +48,19 @@ compatibility: claude, codex, antigravity, opencode, pi
 - **Session Split:** 서로 관련 없는 목표가 한 표에 섞이기 시작하면 표 아래에 세션을 나누자고 한 줄로 제안합니다.
 - **No Files:** 이 스킬은 파일을 만들거나 수정하지 않습니다. 세션을 옮길 때 목록을 넘기려면 `gear-summary`를 사용합니다.
 
+## Web Usage Guide
+
+Claude.ai, Gemini(Web) 등 스킬을 쓸 수 없는 채팅 앱에서도 같은 형식을 쓸 수 있습니다. 아래 지시문은 이 스킬의 출력 규칙을 줄인 것이므로, 상태·열·진행률 규칙을 바꾸면 이 지시문도 함께 고치세요.
+
+1. 사용 중인 채팅 앱의 Custom Instructions(또는 System Prompt) 설정을 엽니다.
+2. 아래 내용을 추가합니다. `<prefix>` 부분은 원하는 단어로 바꾸세요. (예: `my`, `dev` → `my-tasks`, `dev-tasks`)
+
+   ```text
+   When I input `<prefix>-tasks` or ask for the task list, reply with only: a `**세션 목표:**` line; `진행 ████░░░░░░ 2/5 (40%)` (10 cells; ✅ count over all tasks except ❌ and ⏭; omit if none count); ONE table `| # | 태스크 | 상태 | 결과·비고 |`; and a final `**다음:**` line with the single most important next task (`없음` if none remain). Statuses: ✅ 완료, 🔄 진행 중, ⏳ 대기, ⏸ 보류, ⏭ 이관, ❌ 취소. Never split the table by status, keep each task's number for the whole session, and for ⏭ note where it went.
+   ```
+
+3. 대화 중 `<prefix>-tasks`를 입력하거나 태스크 리스트를 요청하면 작동합니다.
+
 ---
 
 **Updated At:** 2026. 12. 4.
