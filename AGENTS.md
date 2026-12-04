@@ -40,7 +40,7 @@ To maintain documentation quality and consistency, this project uses **`markdown
   - `opencode/`: OpenCode specific resources (e.g., `plugins/cmux-notify.js`).
   - `pi/packages.txt`: Gear-managed, unversioned npm package sources (`pi-web-access`, `pi-subagents`).
 - **`templates/`**: Templates for project-specific instructions (e.g., `AGENTS.md`) to be used in local repositories.
-- **`gear.sh`**: Shell alias collection for various AI models and agents (Gemini, Claude, Ollama/OpenCode).
+- **`gear.sh`**: Shell alias collection for various AI models and agents (agy, Claude Code, Codex).
 - **`.gear/`**: Runtime output directory created by skills in target projects. Managed by `.gear/.gitignore` internally (`plans/` tracked, `review.md` and `summary.md` ignored).
 
 ## 🛠 Usage & Development

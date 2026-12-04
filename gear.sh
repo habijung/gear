@@ -1,34 +1,18 @@
 # AI Agent Aliases
 
-# Gemini
-alias geminip="gemini --model gemini-3.1-pro-preview"
-alias geminif="gemini --model gemini-3-flash-preview"
-alias geminil="gemini --model gemini-3.1-flash-light-preview"
+# Antigravity CLI (agy)
+alias agyh="agy --model gemini-4-hydrogen-medium"
+alias agyn="agy --model gemini-4-neon-medium"
 
-# Claude
-# Claude Code 실행 시 --dsp 인자를 --dangerously-skip-permissions로 변환해주는 래퍼 함수
-claude_dsp() {
-    local args=()
-    for arg; do
-        if [[ "$arg" == "--dsp" ]]; then
-            args+=("--dangerously-skip-permissions")
-        else
-            args+=("$arg")
-        fi
-    done
-    command claude "${args[@]}"
-}
+# Claude Code
+alias claudeo="claude --permission-mode auto --model opus"
+alias claudes="claude --permission-mode auto --model sonnet"
+alias claudeh="claude --permission-mode auto --model haiku"
 
-alias claudeo="claude_dsp --model opus"
-alias claudes="claude_dsp --model sonnet"
-alias claudeh="claude_dsp --model haiku"
-
-# OpenCode with Ollama
-alias ollamad="ollama launch opencode --model deepseek-v3.2:cloud"
-alias ollamag="ollama launch opencode --model glm-5.1:cloud"
-alias ollamam="ollama launch opencode --model minimax-m2.7:cloud"
-alias ollamaq="ollama launch opencode --model qwen3.5:cloud"
-alias ollamas="ollama launch opencode --model devstral-2:123b-cloud"
+# Codex
+alias codexs="codex --model gpt-6.2-sol -c model_reasoning_effort=medium"
+alias codexa="codex --model gpt-6.2-astra -c model_reasoning_effort=medium"
+alias codext="codex --model gpt-6.1-terra -c model_reasoning_effort=medium"
 
 # Shell-local source path for verifying the active Gear checkout.
 if [[ -n "${ZSH_VERSION:-}" ]]; then
