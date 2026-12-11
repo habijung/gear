@@ -34,6 +34,7 @@ skills/
    - `disable-model-invocation: true`: 에이전트가 스스로 호출하지 못하게 하고 사용자 호출만 허용 (Claude Code, Pi, OpenCode). 기본값 `false`는 적지 않습니다.
 6. **Unsupported Fields:** `trigger`처럼 어느 하네스도 읽지 않는 필드는 사용하지 않습니다.
 7. **Updated At (필수):** 파일 본문 마지막에 `---` 구분선과 함께 `**Updated At:** YYYY. M. D.` 형식으로 작성 날짜를 기록합니다.
+8. **가변 코드 블록 펜스 규칙:** 가변 내용(diff·커밋 메시지·마크다운 등)을 감싸는 코드 블록은 **들여쓰기 없이 줄 맨 앞에서** 기본 백틱 4개(` ```` `)로 열고 닫고, 내용에 백틱이 4개 이상 연속으로 나오면 그보다 1개 더 긴 펜스를 쓰도록 명시합니다.
 
 ### 📄 Example `SKILL.md`
 

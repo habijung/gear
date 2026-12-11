@@ -32,7 +32,10 @@ compatibility: opencode, claude, antigravity
    - 제안 전에는 실제 인덱스를 변경하지 마세요. 실제 인덱스의 복사본을 `GIT_INDEX_FILE`로 지정한 임시 환경에서 현재 트리를 계산합니다. 임시 Git 명령에는 `-c core.splitIndex=false`를 지정하세요. 추가 스테이징이 필요하면 같은 임시 인덱스에 `git --literal-pathspecs add -A -- <선정 경로들>`을 실행하여 예정 트리를 계산하세요. 실제 객체 저장소는 대체 객체 저장소로만 참조하고 새 객체는 임시 객체 디렉터리에만 쓰세요. 첫 커밋처럼 실제 인덱스가 없다면 임시 환경에서 `git read-tree --empty`로 초기화하세요.
    - 기준 `HEAD`의 트리(첫 커밋이면 빈 트리)와 예정 트리 사이의 전체 diff를 `--no-ext-diff --no-textconv --binary --full-index --ignore-submodules=none --submodule=short`로 확인해 제안 설명과 대상 경로가 일치하는지 검증하고, 사용자에게 그 diff 또는 열 수 있는 동일한 패치를 보여 주세요. 이미 스테이징된 제안이면 대상 경로의 미스테이징 변경 내용과 파일 유형(스테이징된 삭제 후 재생성된 파일 포함)까지 기록하세요. 상태 코드만으로 대체하지 마세요. 제안과 실제 변경을 정확히 연결할 수 없으면 제안하지 말고 이유를 보고하세요. 승인 대기 중 필요한 메시지·패치 등은 비공개 임시 디렉터리에만 두고, 제안 무효화나 절차 종료 시 정리하세요.
 
-   ```text
+   - 출력 형식은 아래처럼 메타데이터·메시지(`text`)와 패치(`diff`) 두 블록으로 나눕니다. 패치가 길어 파일 경로로 대신 안내할 때는 `diff` 블록 대신 경로를 적습니다. 가변 내용(diff·커밋 메시지 등)을 감싸는 두 코드 블록은 **들여쓰기 없이 줄 맨 앞에서** 기본 백틱 4개(` ```` `)로 열고 닫고, 내용에 백틱이 4개 이상 연속으로 나오면 그보다 1개 더 긴 펜스를 쓰세요.
+
+   `````markdown
+   ````text
    ### 💡 작업 맥락 요약
    - (AI가 파악한 현재 진행 중인 전체 작업 요약 1~2줄)
 
@@ -58,9 +61,12 @@ compatibility: opencode, claude, antigravity
      <commit subject>
 
      <commit body (있는 경우)>
-   Patch:
-     <예정 트리의 최종 diff 또는 사용자가 열 수 있는 동일 패치>
-   ```
+   ````
+
+   ````diff
+   <예정 트리의 최종 diff (패치가 길면 이 블록 대신 사용자가 열 수 있는 동일 패치 경로를 안내)>
+   ````
+   `````
 
    - **`(global)` 태그이고 remote URL이 존재하는 경우:** Author 줄 바로 아래에 경고를 추가하세요.
 
@@ -131,4 +137,4 @@ refactor: Split ThemeManager into store and view layers
 
 ---
 
-**Updated At:** 2026. 12. 3.
+**Updated At:** 2026. 12. 11.

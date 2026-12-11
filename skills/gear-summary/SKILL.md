@@ -12,7 +12,7 @@ compatibility: opencode, claude, antigravity
 
 ## Instructions
 
-언어를 `markdown`으로 지정한 단 하나의 코드 블록을 출력하세요. 이 블록은 두 가지 역할을 동시에 수행해야 합니다:
+언어를 `markdown`으로 지정한 단 하나의 코드 블록을 출력하세요. 가변 내용(마크다운·내부 코드 블록 등)을 감싸는 이 바깥 코드 블록은 **들여쓰기 없이 줄 맨 앞에서** 기본 백틱 4개(` ```` `)로 열고 닫고, 내용에 백틱이 4개 이상 연속으로 나오면 그보다 1개 더 긴 펜스를 쓰세요. 이 블록은 두 가지 역할을 동시에 수행해야 합니다:
 
 1. 사용자가 읽기 위한 세션 요약
 2. 새 채팅 세션에서 컨텍스트를 복구하기 위한 프롬프트
@@ -48,7 +48,7 @@ Gemini(Web), Claude.ai 등 슬래시 커맨드를 지원하지 않는 환경에�
 1. 사용 중인 AI 서비스의 Custom Instructions(또는 System Prompt) 설정을 엽니다.
 2. 아래 내용을 추가합니다. `<prefix>` 부분은 원하는 단어로 변경하세요. (예: `my-summary`, `dev-summary`)
 
-   ````text
+   `````text
    When I input `<prefix>-summary`, output a SINGLE Markdown code block serving as BOTH a mid-session summary AND a context recovery prompt. Summarize clearly using Markdown headings (##):
 
    - ## 1. Core Goal: Detailed description of the main objective.
@@ -64,8 +64,11 @@ Gemini(Web), Claude.ai 등 슬래시 커맨드를 지원하지 않는 환경에�
    End the block with:
    "Context loaded. Please acknowledge this summary and let me know when you are ready to proceed with the Next Steps."
 
-   Wrap everything in one ```markdown``` block.
-   ````
+   Wrap everything in one fenced code block starting at column 0 with `markdown` on the opening fence:
+   - Use 3 backticks (```) for inner code blocks.
+   - Use at least 4 backticks (````) for the outer fence, and more than any backtick fence inside it.
+   - Close the outer fence with matching backticks on its own line.
+   `````
 
 3. Custom Instructions에 추가한 뒤, 대화 중 `<prefix>-summary`를 입력하면 작동합니다.
 
@@ -110,11 +113,11 @@ Gemini(Web), Claude.ai 등 슬래시 커맨드를 지원하지 않는 환경에�
 
 ## Guidelines
 
-- **`--copy` 미사용 시:** 출력은 반드시 **언어를 `markdown`으로 지정한 단 하나의 코드 블록**이어야 합니다. 블록 외부에 추가 텍스트를 출력하지 마세요.
+- **`--copy` 미사용 시:** 출력은 반드시 **언어를 `markdown`으로 지정한 단 하나의 코드 블록**이어야 합니다. 바깥 코드 블록은 **들여쓰기 없이 줄 맨 앞에서** 기본 백틱 4개(` ```` `)로 열고 닫고(내용에 백틱이 4개 이상 연속으로 나오면 그보다 1개 더 긴 펜스 사용), 블록 외부에 추가 텍스트를 출력하지 마세요.
 - **`--copy` 사용 시:** 화면에 마크다운 코드 블록을 출력하지 마세요. 파일 저장 및 클립보드 복사 후 결과 안내 메시지만 출력하세요.
 - 표준 헤더의 순서를 지키되, 필요에 따라 유연하게 내용을 확장하세요.
 - 간결함보다는 **컨텍스트의 완전한 복구**를 최우선으로 하여 충분한 정보를 포함하세요.
 
 ---
 
-**Updated At:** 2026. 12. 4.
+**Updated At:** 2026. 12. 11.
