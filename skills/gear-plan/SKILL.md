@@ -85,7 +85,7 @@ Task ID를 결정하십시오:
 - **Verification**: "테스트 작성"같은 추상 표현 금지. 실제 실행할 명령어 또는 사람이 검증할 시나리오를 적을 것. **Self-Contained Check**: 작성 완료 후 "약한 모델(Haiku/Flash 등)이 본 plan만 보고 추가 질문 없이 구현 가능한가?"를 self-review하여 부족한 부분(코드 스니펫 누락, 모호한 파일 경로, 빠진 검증 시나리오 등)을 보강할 것.
 - **Acceptance Criteria**: 객관적으로 ✅/❌ 판정 가능해야 함. 모호한 기준(e.g. "코드 품질 향상")은 거부.
 
-**사용자에게 계획 초안을 제시하고 승인을 받으십시오.** 승인 전까지 파일을 생성하지 마십시오.
+**사용자에게 계획 초안을 코드 블록으로 감싸지 말고 일반 마크다운으로 제시하여 승인을 받으십시오.** 승인 전까지 파일을 생성하지 마십시오.
 
 ### Step 5 — 파일 생성 및 등록
 
@@ -136,16 +136,13 @@ Task ID를 결정하십시오:
 
 ### index.md
 
-````markdown
+```markdown
 # Active Plans
 
-| Task ID | Status | Branch | Created | Description |
-
-```markdown
+| Task ID   |  Status   | Branch   | Created    | Description |
 | :-------- | :-------: | :------- | :--------- | :---------- |
-| <task-id> | 🟢 Active | <branch> | YYYY-MM-DD | <설명> |
+| <task-id> | 🟢 Active | <branch> | YYYY-MM-DD | <설명>      |
 ```
-````
 
 ### `<task-id>.md` (단일 계획 파일)
 
@@ -308,4 +305,4 @@ final-commit: <hash>
 
 ---
 
-**Updated At:** 2026. 12. 3.
+**Updated At:** 2026. 12. 11.
